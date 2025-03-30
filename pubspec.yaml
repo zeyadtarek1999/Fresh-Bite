@@ -1,9 +1,11 @@
-name: satourz
-description: "A new satourz."
+name: bakeHouse
+description: "A new Flutter project."
 version: 1.0.0+1
+
 
 environment:
   sdk: '>=3.3.3 <4.0.0'
+
 dependencies:
   flutter:
     sdk: flutter
@@ -21,36 +23,27 @@ dependencies:
   easy_localization: ^3.0.7
   fluttertoast: ^8.2.5
   permission_handler: ^11.3.1
-  url_launcher: ^6.3.0
+  url_launcher: ^6.3.1
   pretty_dio_logger: ^1.4.0
+  flutter_gen: ^5.10.0
   pin_code_fields: ^8.0.1
-  dot_navigation_bar: ^1.0.2
-  cached_network_image: ^3.3.1
-  shimmer: ^3.0.0
-  flutter_cache_manager: ^3.3.3
-  dotted_line: ^3.2.3
-  photo_view: ^0.15.0
-  connectivity_wrapper: ^1.1.4
-  file_picker: ^8.1.7
-  image_picker: ^1.1.2
-  device_info_plus: ^10.1.2
-  firebase_messaging: ^15.2.4
+  cached_network_image: ^3.4.1
+  lazy_load_scrollview: 1.3.0
+  intl: ^0.19.0
+  skeletonizer: ^1.4.3
+  google_maps_flutter: ^2.9.0
+  google_api_headers: ^4.2.2
+  location: ^6.0.2
+  image_picker: ^1.0.3
+  flutter_widget_from_html: ^0.16.0
+  badges: ^3.1.2
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^3.0.0
   build_runner: ^2.4.11
   flutter_gen_runner:
-#  flutter_native_splash: ^2.4.3
-#
-#flutter_native_splash:
-#  color: "#231F20"  # Background color of the splash screen
-#  image: assets/images/logo.png  # Path to your splash screen image
-#  android: true  # Enable splash screen for Android
-#  ios: true  # Enable splash screen for iOS
-#  web: false  # Disable splash for web (if not needed)
-#  android_icon: true  # Optional: Use your app icon for Android splash screen
-#  ios_icon: true  # Optional: Use your app icon for iOS splash screen
+
 
 flutter_gen:
   output: lib/gen/ # Optional (default: lib/gen/)
@@ -58,7 +51,7 @@ flutter_gen:
 
   integrations:
     flutter_svg: true
-    flare_flutter: true
+    # flare_flutter: true
     rive: true
     lottie: true
 
@@ -70,17 +63,21 @@ flutter:
     - assets/languages/
     - assets/fonts/
 
+  # fonts:
+  #   - family: Schyler
+  #     fonts:
+  #       - asset: fonts/Schyler-Regular.ttf
+  #       - asset: fonts/Schyler-Italic.ttf
+  #         style: italic
+  #   - family: Trajan Pro
+  #     fonts:
+  #       - asset: fonts/TrajanPro.ttf
+  #       - asset: fonts/TrajanPro_Bold.ttf
+  #         weight: 700
+
   fonts:
-    - family: Cairo
+    - family: Alexandria
       fonts:
-        - asset: assets/fonts/Cairo-Regular.ttf
-        - asset: assets/fonts/Cairo-Bold.ttf
+        - asset: assets/fonts/Alexandria-VariableFont_wght.ttf
+
           weight: 700
-        - asset: assets/fonts/Cairo-SemiBold.ttf
-          weight: 600
-        - asset: assets/fonts/Cairo-Light.ttf
-          weight: 300
-        - asset: assets/fonts/Cairo-ExtraLight.ttf
-          weight: 200
-        - asset: assets/fonts/Cairo-ExtraBold.ttf
-          weight: 800
