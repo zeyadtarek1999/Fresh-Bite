@@ -39,7 +39,7 @@ class CartCubit extends Cubit<CartState> {
   List<CartItem> get cartItems => List.unmodifiable(_cartItems);
   OrderEntity? get currentOrder => orderDetails;
 
-
+  // Load Cart items from the database
   Future<void> loadCartItemsFromDatabase() async {
     emit(CartItemsLoading());
 
@@ -53,7 +53,7 @@ class CartCubit extends Cubit<CartState> {
           name: product.name,
           price: product.price.toDouble(),
           imageUrl: product.image,
-          quantity: 1,
+          quantity: product.quantity ?? 1,  // Ensure we use the correct quantity
         )));
 
       emit(CartUpdated());
@@ -62,30 +62,7 @@ class CartCubit extends Cubit<CartState> {
     }
   }
 
-
-  Future<void> removeItem(String id) async {
-    await _cartDb.deleteProduct(int.parse(id));
-    _cartItems.removeWhere((item) => item.id == id);
-    emit(CartUpdated());
-  }
-
-  void increaseQuantity(String id) {
-    _cartItems.firstWhere((item) => item.id == id).quantity++;
-    emit(CartUpdated());
-  }
-
-  void decreaseQuantity(String id) {
-    final item = _cartItems.firstWhere((item) => item.id == id);
-    if (item.quantity > 1) {
-      item.quantity--;
-      emit(CartUpdated());
-    }
-  }
-
-  Future<void> refreshCart() async {
-    await loadCartItemsFromDatabase();
-  }
-
+  // Add a product to the cart
   Future<void> addProductToCart(ProductEntity product) async {
     final exists = _cartItems.any((item) => item.id == product.id.toString());
     if (!exists) {
@@ -95,13 +72,41 @@ class CartCubit extends Cubit<CartState> {
         name: product.name,
         price: product.price.toDouble(),
         imageUrl: product.image,
-        quantity: 1,
+        quantity: 1,  // Set quantity to 1 when adding a new product
       ));
+      emit(CartUpdated());
+    } else {
+      // If product is already in the cart, just increase quantity
+      increaseQuantity(product.id.toString());
+    }
+  }
+
+  // Increase product quantity
+  void increaseQuantity(String id) {
+    final item = _cartItems.firstWhere((item) => item.id == id);
+    item.quantity++;
+    _cartDb.updateProductQuantity(int.parse(item.id), item.quantity);  
+    emit(CartUpdated());
+  }
+
+  // Decrease product quantity
+  void decreaseQuantity(String id) {
+    final item = _cartItems.firstWhere((item) => item.id == id);
+    if (item.quantity > 1) {
+      item.quantity--;
+      _cartDb.updateProductQuantity(int.parse(item.id), item.quantity);  
       emit(CartUpdated());
     }
   }
 
+  // Remove an item from the cart
+  Future<void> removeItem(String id) async {
+    await _cartDb.deleteProduct(int.parse(id));
+    _cartItems.removeWhere((item) => item.id == id);
+    emit(CartUpdated());
+  }
 
+  // Checkout or place an order
   Future<void> makeOrder(int addressId, BuildContext context, {String? notes}) async {
     if (_cartItems.isEmpty) {
       emit(CartError('The cart is empty.'));
@@ -116,11 +121,11 @@ class CartCubit extends Cubit<CartState> {
 
     try {
       final addresses = getIt<AddressesCubit>().addressesVariable;
-
       final defaultAddress = addresses.firstWhere(
             (address) => address.isDefault == 1,
         orElse: () => addresses.first,
       );
+
       double productCost = _cartItems.fold(0.0, (sum, item) => sum + (item.price * item.quantity));
       double? deliveryCost =  addresses.isEmpty ? 0.0 :  defaultAddress.street?.rate;
       double totalCost = productCost + deliveryCost!;
@@ -138,21 +143,20 @@ class CartCubit extends Cubit<CartState> {
         return;
       }
 
-       final order = await _makeOrderUseCase.execute(
+      final order = await _makeOrderUseCase.execute(
         addressId: addressId,
         products: products,
         notes: notes,
       );
 
-      /// Store the order details in orderDetails variable
+      // Store the order details in orderDetails variable
       orderDetails = order;
 
-      /// Clear cart after successful order
+      // Clear cart after successful order
       await _cartDb.clearCart();
       _cartItems.clear();
 
-       Navigator.pushNamed(context, AppRoutes.orderDetailsScreen);
-
+      Navigator.pushNamed(context, AppRoutes.orderDetailsScreen);
       emit(CartOrderSuccess(order));
     } catch (e) {
       emit(CartError('$e'));

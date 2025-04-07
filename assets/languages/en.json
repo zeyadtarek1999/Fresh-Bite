@@ -153,6 +153,9 @@
   "cancelBtn": "Cancel",
   "today": "Today",
   "addressAddedSuccess": "Address added successfully",
+  "edit": "Edit",
+  "editAddress": "Edit Address",
+  "addressEditedSuccess": "Address has been successfully edited!",
 
   "profileUpdatedSuccess": "Profile updated successfully!",
   "passwordNotEdited": "You haven't edited the password fields.",

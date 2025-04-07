@@ -48,9 +48,7 @@ class AddressesCubit extends Cubit<AddressesState> {
     required this.deleteAddressUseCase,
   }) : super(AddressesInitial());
 
-
-
-  /// Form variables for the address
+  // Form variables for the address
   String? selectedGovernorateId;
   String? selectedGovernorateName;
   String? selectedCityId;
@@ -61,22 +59,20 @@ class AddressesCubit extends Cubit<AddressesState> {
   String floor = '';
   String apartmentNumber = '';
 
-  /// Lists to hold address-related data
+  // Lists to hold address-related data
   List<UserAddressEntity> addressesVariable = [];
   List<CityAddressEntity> citiesVariable = [];
   List<AreaAddressEntity> areasVariable = [];
   List<StreetAddressEntity> streetsVariable = [];
 
-
   TextEditingController addressController = TextEditingController();
   TextEditingController floorController = TextEditingController();
   TextEditingController apartmentNumberController = TextEditingController();
 
-
-  /// Map controller and position
+  // Map controller and position
   GoogleMapController? mapController;
   LatLng currentPosition = LatLng(0, 0);
-  CameraPosition? initialPosition;
+  CameraPosition? cameraPosition;
 
   /// Load addresses
   Future<void> loadAddresses() async {
@@ -295,12 +291,14 @@ class AddressesCubit extends Cubit<AddressesState> {
   /// Method to handle camera move and update position
   void onCameraMove(CameraPosition position) {
     currentPosition = position.target;
-    print ('rmed Location: $currentPosition');
-    emit(MapPositionUpdated(
-      position: currentPosition,
-      cameraPosition: CameraPosition(target: currentPosition, zoom: 15),
-    ));
+    cameraPosition = CameraPosition(target: currentPosition, zoom: 15);
+
+    // Print the updated camera position and location
+    print('Camera moved to: Latitude: ${currentPosition.latitude}, Longitude: ${currentPosition.longitude}');
+
+    emit(MapPositionUpdated(position: currentPosition, cameraPosition: cameraPosition!));
   }
+
 
   /// Method to handle when the camera is idle
   void onCameraIdle(LatLng selectedPosition) {
@@ -331,21 +329,33 @@ class AddressesCubit extends Cubit<AddressesState> {
     ));
   }
 
-  /// Method to fetch current location and set map position
+
   Future<void> getCurrentLocation() async {
     emit(AddressesLoading());
 
-    // Use the fixed initial coordinates for Cairo
-    LatLng fixedLocation = LatLng(30.057642033902706, 31.37310080230236);
-    CameraPosition initialPosition = CameraPosition(
-      target: fixedLocation,
-      zoom: 15.0,
-    );
+    Location location = Location();
 
-    // Emit the initial position
-    emit(MapPositionUpdated(position: fixedLocation, cameraPosition: initialPosition));
+    PermissionStatus permission = await location.requestPermission();
+
+    if (permission == PermissionStatus.granted) {
+      LocationData currentLocation = await location.getLocation();
+      LatLng devicePosition = LatLng(currentLocation.latitude!, currentLocation.longitude!);
+      CameraPosition initialPosition = CameraPosition(
+        target: devicePosition,
+        zoom: 15.0,
+      );
+
+      emit(MapPositionUpdated(position: devicePosition, cameraPosition: initialPosition));
+      currentPosition = devicePosition;  // Update the cubit's current position
+    } else {
+      LatLng fallbackLocation = LatLng(30.057642033902706, 31.37310080230236); // Cairo fallback
+      CameraPosition initialPosition = CameraPosition(
+        target: fallbackLocation,
+        zoom: 15.0,
+      );
+      emit(MapPositionUpdated(position: fallbackLocation, cameraPosition: initialPosition));
+    }
   }
-
 
 
 
@@ -457,7 +467,19 @@ class AddressesCubit extends Cubit<AddressesState> {
       emit(AddressesUpdated());
 loadAddresses();
       getIt<HomeCubit>().fetchUserAddresses(context);
-
+      Fluttertoast.showToast(
+        msg: LocaleKeys.addressEditedSuccess.tr(), // Localized message
+        toastLength: Toast.LENGTH_SHORT,  // You can use LENGTH_SHORT or LENGTH_LONG
+        gravity: ToastGravity.BOTTOM,     // You can change the position, e.g., TOP, BOTTOM, CENTER
+        timeInSecForIosWeb: 1,           // Duration of the toast for iOS/Web
+        backgroundColor: Colors.green,    // Green for success
+        textColor: Colors.white,          // White text color
+        fontSize: 16.0,                   // Font size
+      );
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => HomeLayout()),
+            (route) => false,
+      );
      } catch (e) {
       emit(AddressesError(error: e.toString()));
       getIt<AlertService>().showAlert(

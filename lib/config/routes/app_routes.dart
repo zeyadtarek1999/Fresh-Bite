@@ -1,6 +1,8 @@
 import 'package:bakeHouse/features/addresses/presentation/pages/add_address_screen.dart';
 import 'package:bakeHouse/features/addresses/presentation/pages/address_map_screen.dart';
 import 'package:bakeHouse/features/addresses/presentation/pages/addresses_screen.dart';
+import 'package:bakeHouse/features/addresses/presentation/pages/edit_address_map_screen.dart';
+import 'package:bakeHouse/features/addresses/presentation/pages/edit_address_screen.dart';
 import 'package:bakeHouse/features/auth/forget_password/presentation/pages/change_pass_screen.dart';
 import 'package:bakeHouse/features/auth/forget_password/presentation/pages/forget_pass_screen.dart';
 import 'package:bakeHouse/features/auth/register/presentation/pages/register_screen.dart';
@@ -31,6 +33,8 @@ class AppRoutes {
   static String addressMapScreen = 'addressMapScreen';
   static String editProfileScreen = 'editProfileScreen';
   static String termsAndConditionsScreen = 'termsAndConditionsScreen';
+  static String editAddressScreen = 'editAddressScreen';
+  static String editAddressMapScreen = 'editAddressMapScreen';
 
   static get routes {
     return {
@@ -49,6 +53,8 @@ class AppRoutes {
       AppRoutes.addressMapScreen: (context) =>   AddressMapScreen(),
       AppRoutes.editProfileScreen: (context) =>   EditProfileScreen(),
       AppRoutes.termsAndConditionsScreen: (context) =>   TermsAndConditionsScreen(),
+      AppRoutes.editAddressScreen: (context) =>   EditAddressScreen(),
+      // AppRoutes.editAddressMapScreen: (context) =>   EditAddressMapScreen(),
     };
   }
 }

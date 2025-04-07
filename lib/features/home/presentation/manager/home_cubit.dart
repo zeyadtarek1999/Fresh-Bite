@@ -43,7 +43,7 @@ class HomeCubit extends Cubit<HomeState> {
   List<CategoryWithProductsEntity> allProducts = [];
   List<UserAddressEntity> userAddresses = [];
 
-  Map<String, bool> addedToCart = {};
+  Map<String, int> addedToCart = {};  // Store product ID and its quantity
   bool isOrderAllowed = true;
 
   Future<void> fetchProducts() async {
@@ -67,20 +67,72 @@ int badgeCount =0;
 
     for (var category in products) {
       for (var product in category.products) {
-        final isInCart = cartProducts.any((cartProduct) =>
-        cartProduct.id == product.id);
-        addedToCart[product.id.toString()] = isInCart;
+        // Check if the product exists in the cart
+        final cartProduct = cartProducts.firstWhere(
+              (cartProduct) => cartProduct.id == product.id,
+         );
+
+        if (cartProduct != null) {
+          // If product is found, store its quantity
+          addedToCart[product.id.toString()] = cartProduct.quantity ?? 0;
+        } else {
+          // If the product is not in the cart, set the quantity to 0
+          addedToCart[product.id.toString()] = 0;
+        }
       }
     }
   }
 
-  Future<void> updateCartBadgeCount() async {
-    final cartProducts = await cartDatabase.getAllCartProducts();
-    badgeCount = cartProducts.length;
-    emit(HomeProductUpdated()); // Emit updated state to rebuild UI
+
+
+  // Method to increase the quantity of a product
+  void increaseQuantity(ProductEntity product) {
+    final productId = product.id.toString();
+    final currentQuantity = addedToCart[productId] ?? 0;
+
+    // Increase quantity by 1
+    addedToCart[productId] = currentQuantity + 1;
+
+    // Update the cart database with the new quantity
+    cartDatabase.updateProductQuantity(product.id, currentQuantity + 1);
+      updateCartBadgeCount();
+
+    emit(HomeProductUpdated()); // Emit the updated state
   }
 
-  // This function is called when a product is toggled in the cart
+  // Method to decrease the quantity of a product
+  void decreaseQuantity(ProductEntity product) {
+    final productId = product.id.toString();
+    final currentQuantity = addedToCart[productId] ?? 0;
+
+     if (currentQuantity > 1) {
+      addedToCart[productId] = currentQuantity - 1;
+        updateCartBadgeCount();
+
+       cartDatabase.updateProductQuantity(product.id, currentQuantity - 1);
+    } else if (currentQuantity == 1) {
+        updateCartBadgeCount();
+
+      removeFromCart(product);
+    }
+
+    emit(HomeProductUpdated()); // Emit the updated state
+  }
+
+  // Method to remove a product from the cart
+  void removeFromCart(ProductEntity product) {
+    final productId = product.id.toString();
+
+    // Remove the product from the map
+    addedToCart.remove(productId);
+
+    // Remove the product from the cart database
+    cartDatabase.deleteProduct(product.id);
+
+    emit(HomeProductUpdated()); // Emit the updated state
+  }
+
+  // Existing method to toggle product in the cart
   Future<void> toggleAddToCart(ProductEntity product, BuildContext context) async {
     final productId = product.id.toString();
 
@@ -89,19 +141,40 @@ int badgeCount =0;
       return;
     }
 
-    final isInCart = addedToCart[productId] ?? false;
-    addedToCart[productId] = !isInCart;
+    final currentQuantity = addedToCart[productId] ?? 0;
 
-    if (!isInCart) {
+    if (currentQuantity == 0) {
+      // If product is not in the cart, add it with quantity 1
       await cartDatabase.insertProduct(product);
+      addedToCart[productId] = 1; // Set the initial quantity to 1
     } else {
-      await cartDatabase.deleteProduct(product.id);
+      // If the product is already in the cart, update its quantity
+      await cartDatabase.insertProduct(product);  // This will update the quantity
+      addedToCart[productId] = currentQuantity + 1; // Increment quantity
     }
 
-    await updateCartBadgeCount(); // Update the badge count after adding/removing product
-
+    // After updating the cart, update the badge count and UI state
+    await updateCartBadgeCount();
     emit(HomeProductUpdated());
   }
+
+
+
+  Future<void> updateCartBadgeCount() async {
+    final cartProducts = await cartDatabase.getAllCartProducts();
+
+    // Sum up the quantity of each product in the cart
+    int totalQuantity = 0;
+    for (var product in cartProducts) {
+      totalQuantity += product.quantity;
+    }
+
+    badgeCount = totalQuantity; // Update badge count to reflect the total quantity
+    emit(HomeProductUpdated()); // Emit updated state to rebuild UI
+  }
+
+
+
 
 
 
@@ -294,6 +367,17 @@ int badgeCount =0;
       // Print a message when the role is 'client'
       print("Role is 'client', no action needed.");
     }
+  }
+  void setAddedToCart(int productId, bool isAdded) {
+    if (isAdded) {
+      // Set the quantity to 1 when the product is added to the cart
+      addedToCart[productId.toString()] = 1;
+    } else {
+      // If the product is not added, set the quantity to 0
+      addedToCart[productId.toString()] = 0;
+    }
+
+    emit(HomeProductUpdated());  // Emit updated state to rebuild the UI
   }
 
 }

@@ -24,6 +24,7 @@ class ProductEntity {
   final double? salePrice;
   final String createdAt;
   final List<CategoryEntity> categories;
+  int quantity;  // <-- Add the quantity field to track product quantity
 
   ProductEntity({
     required this.id,
@@ -37,6 +38,7 @@ class ProductEntity {
     this.salePrice,
     required this.createdAt,
     required this.categories,
+    this.quantity = 0, // <-- Default to 0 if no quantity is specified
   });
 }
 

@@ -18,26 +18,28 @@ class ProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<HomeCubit, HomeState>(
-      builder: (BuildContext context, HomeState state) {
-        final HomeCubit homeCubit = getIt<HomeCubit>();
-        bool isAdded = homeCubit.addedToCart[product.id.toString()] ?? false;
+    return BlocBuilder<HomeCubit, HomeState>(builder: (BuildContext context, HomeState state) {
+      final HomeCubit homeCubit = getIt<HomeCubit>();
 
-        return Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12.r),
-            border: Border.all(color: Colors.grey.shade300),
-            color: Colors.white,
-            boxShadow: <BoxShadow>[
-              BoxShadow(
-                color: Colors.grey.withOpacity(0.2),
-                blurRadius: 5,
-                spreadRadius: 1,
-                offset: Offset(0, 3),
-              ),
-            ],
-          ),
-          padding: EdgeInsets.all(12.w),
+      // Get the current quantity of the product in the cart
+      int quantityInCart = homeCubit.addedToCart[product.id.toString()] ?? 0;
+
+      return Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12.r),
+          border: Border.all(color: Colors.grey.shade300),
+          color: Colors.white,
+          boxShadow: <BoxShadow>[
+            BoxShadow(
+              color: Colors.grey.withOpacity(0.2),
+              blurRadius: 5,
+              spreadRadius: 1,
+              offset: Offset(0, 3),
+            ),
+          ],
+        ),
+        padding: EdgeInsets.all(12.w),
+        child: SingleChildScrollView(  // Wrap the content in SingleChildScrollView
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: <Widget>[
@@ -99,35 +101,65 @@ class ProductCard extends StatelessWidget {
               ),
               SizedBox(height: 12.h),
 
-              /// Add to Cart Button
-              CustomElevatedButtonWithSvgIconWidget(
+              /// Add to Cart Button / Quantity Controls
+              quantityInCart > 0
+                  ? Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  /// Minus Button
+                  IconButton(
+                    icon: Icon(Icons.remove, size: 18.sp, color: AppColors.mainColor),
+                    onPressed: () {
+                      if (quantityInCart > 1) {
+                        homeCubit.decreaseQuantity(product);  // Decrease quantity
+                      } else {
+                        homeCubit.removeFromCart(product);  // Remove product if quantity is 1
+                      }
+                    },
+                  ),
+                  Text(
+                    '$quantityInCart',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      fontSize: 14.sp,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.mainColor,
+                    ),
+                  ),
+                  /// Plus Button
+                  IconButton(
+                    icon: Icon(Icons.add, size: 18.sp, color: AppColors.mainColor),
+                    onPressed: () {
+                      homeCubit.increaseQuantity(product);  // Increase quantity
+                    },
+                  ),
+                ],
+              )
+                  : CustomElevatedButtonWithSvgIconWidget(
                 btnWidth: double.infinity,
                 btnHeight: 32.h,
-                text: isAdded ? LocaleKeys.added.tr() : LocaleKeys.add.tr(),
-                svgIconPath: isAdded ? Assets.icons.done.path : Assets.icons.cartIcon.path,
-                iconColor: isAdded ? null : AppColors.white,
-
+                text: LocaleKeys.add.tr(),
+                svgIconPath: Assets.icons.cartIcon.path,
+                iconColor: AppColors.white,
                 onPressed: homeCubit.isOrderAllowed
                     ? () {
-                  homeCubit.toggleAddToCart(product ,context);
+                  homeCubit.toggleAddToCart(product, context);
                 }
                     : () {
                   homeCubit.showTimeRestrictionDialog(context);
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: homeCubit.isOrderAllowed
-                      ? (isAdded ? AppColors.green : AppColors.mainColor)
+                      ? AppColors.mainColor
                       : Colors.grey,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(20.r),
                   ),
                 ),
               ),
-
             ],
           ),
-        );
-      },
-    );
+        ),
+      );
+    });
   }
 }

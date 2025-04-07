@@ -53,7 +53,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                     if (state is HomeLoading || getIt<HomeCubit>().settingsEntity == null)
                       SkeletonSettingText()
-                    else if ((state is HomeLoaded && getIt<HomeCubit>().settingsEntity != null) || state is HomeProductUpdated)
+                    else
                       Text(
                         EasyLocalization.of(context)!.locale.languageCode == 'ar'
                             ? getIt<HomeCubit>().settingsEntity!.productListTextAr
@@ -67,23 +67,31 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
 
                     SizedBox(height: 15.h),
-                    if (state is HomeLoading)
-                      ProductSkeleton(),
-        // First Category: Categories
-                    _buildCategorySection(
-                      context,
-                      categoryIndex: 0,
-                      categoryTitle: LocaleKeys.categories.tr(),
-                    ),
+                    if (state is HomeLoading || state is HomeInitial)
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          ProductSkeleton(),
+                          SizedBox(height: 10.h),
+                        ],
+                      )
+                    else
+                      Column(
+                        children: [
+                          _buildCategorySection(
+                            context,
+                            categoryIndex: 0,
+                            categoryTitle: LocaleKeys.categories.tr(),
+                          ),
+                          SizedBox(height: 10.h),
+                          _buildCategorySection(
+                            context,
+                            categoryIndex: 1,
+                            categoryTitle: LocaleKeys.availableTuesdayOnly.tr(),
+                          ),
+                        ],
+                      ),
 
-                    SizedBox(height: 10.h),
-
-                    // Second Category: Available Tuesday Only
-                    _buildCategorySection(
-                      context,
-                      categoryIndex: 1,
-                      categoryTitle: LocaleKeys.availableTuesdayOnly.tr(),
-                    ),
 
                     SizedBox(height: 15.h),
                   ],

@@ -154,6 +154,9 @@ abstract class  LocaleKeys {
   static const passwordNotEdited = 'passwordNotEdited';
   static const stepInProgress = 'stepInProgress';
   static const deliveryNotAssignedYet = 'deliveryNotAssignedYet';
+  static const edit = 'edit';
+  static const editAddress = 'editAddress';
+  static const addressEditedSuccess = 'addressEditedSuccess';
   static const passwordLengthError = 'passwordLengthError';
   static const missingFields = 'missingFields';
 

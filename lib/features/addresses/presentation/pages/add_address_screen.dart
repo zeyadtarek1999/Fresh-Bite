@@ -17,6 +17,8 @@ import '../../../../shared_widgets/custom_text_form_field.dart';
 import '../../../../core/services/alert_service.dart';
 
 class AddAddressScreen extends StatefulWidget {
+  const AddAddressScreen({super.key});
+
   @override
   State<AddAddressScreen> createState() => _AddAddressScreenState();
 }

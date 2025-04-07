@@ -158,6 +158,9 @@
   "passwordNotEdited": "لم تقم بتعديل حقول كلمة المرور.",
   "stepInProgress": "قيد التنفيذ",
   "deliveryNotAssignedYet": "لم يتم تعيين التوصيل بعد",
+  "edit": "تعديل",
+  "editAddress": "تعديل العنوان",
+  "addressEditedSuccess": "تم تعديل العنوان بنجاح!",
 
   "passwordLengthError": "يجب أن تكون كلمة المرور على الأقل 8 أحرف.",
   "missingFields": "يرجى ملء جميع الحقول المطلوبة"

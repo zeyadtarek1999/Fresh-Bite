@@ -5,8 +5,9 @@ import 'package:bakeHouse/features/addresses/domain/entities/user_address_entity
 import 'package:bakeHouse/features/addresses/presentation/manager/addresses_cubit.dart';
 import 'package:bakeHouse/generated/locale_keys.g.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
- import 'package:easy_localization/easy_localization.dart';
+import 'package:easy_localization/easy_localization.dart';
 import '../widgets/edit_address_bottom_sheet.dart';
+import 'package:bakeHouse/config/routes/app_routes.dart';
 
 class AddressOptionsMenu extends StatelessWidget {
   final UserAddressEntity address;
@@ -23,7 +24,9 @@ class AddressOptionsMenu extends StatelessWidget {
     return PopupMenuButton<String>(
       icon: Icon(Icons.more_vert, color: AppColors.stroke),
       onSelected: (value) {
-        if (value == 'set_primary') {
+        if (value == 'edit') {
+          _navigateToEditAddressScreen(context); // Navigate to edit address screen
+        } else if (value == 'set_primary') {
           _setPrimaryAddress(context);
         } else if (value == 'delete') {
           _deleteAddress(context);
@@ -42,6 +45,17 @@ class AddressOptionsMenu extends StatelessWidget {
               ),
             ),
           ),
+        PopupMenuItem<String>(
+          value: 'edit',
+          child: Text(
+            LocaleKeys.edit.tr(),
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              fontWeight: FontWeight.w300,
+              fontSize: 12.sp,
+              color: AppColors.mainTextColor,
+            ),
+          ),
+        ),
         PopupMenuItem<String>(
           value: 'delete',
           child: Text(
@@ -63,17 +77,12 @@ class AddressOptionsMenu extends StatelessWidget {
     );
   }
 
-  void _showEditAddressDialog(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: AppColors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16.r)),
-      ),
-      builder: (context) {
-        return EditAddressBottomSheet(address: address);
-      },
+  void _navigateToEditAddressScreen(BuildContext context) {
+    // Navigate to the EditAddressScreen and pass the selected address
+    Navigator.pushNamed(
+      context,
+      AppRoutes.editAddressScreen, // Make sure this route is added in your AppRoutes
+      arguments: address, // Pass the address to the screen
     );
   }
 
@@ -89,15 +98,13 @@ class AddressOptionsMenu extends StatelessWidget {
       apartmentNumber: address.apartmentNumber ?? '', // Handle nullable apartmentNumber
       lat: double.tryParse(address.lat?.toString() ?? '') ?? 0.0, // Ensure lat is parsed as String
       long: double.tryParse(address.long?.toString() ?? '') ?? 0.0, // Ensure long is parsed as String
-
       isDefault: true,
       context: context,
     );
   }
 
-
   void _deleteAddress(BuildContext context) {
-    context.read<AddressesCubit>().deleteAddress(address.id??0);
+    context.read<AddressesCubit>().deleteAddress(address.id ?? 0);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(LocaleKeys.addressDeleted.tr())),
     );

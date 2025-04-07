@@ -29,7 +29,7 @@ class ProductSkeleton extends StatelessWidget {
               color: Colors.white,
               boxShadow: <BoxShadow>[
                 BoxShadow(
-                  color: Colors.grey.withOpacity(0.2),
+                  color: Colors.grey.withOpacity(0.1),
                   blurRadius: 5,
                   spreadRadius: 1,
                   offset: Offset(0, 3),
