@@ -433,7 +433,7 @@ class AddressesCubit extends Cubit<AddressesState> {
     }
   }
 
-   Future<void> patchAddress({
+  Future<void> patchAddress({
     required int addressId,
     required int cityId,
     required int areaId,
@@ -445,12 +445,13 @@ class AddressesCubit extends Cubit<AddressesState> {
     required double lat,
     required double long,
     required bool isDefault,
-     required BuildContext context,
+    required BuildContext context,
   }) async {
     try {
       emit(AddressesLoading());
 
-       await updateAddressUseCase.execute(
+      // Call the update address use case
+      await updateAddressUseCase.execute(
         addressId: addressId,
         cityId: cityId,
         areaId: areaId,
@@ -463,10 +464,20 @@ class AddressesCubit extends Cubit<AddressesState> {
         long: long,
         isDefault: isDefault,
       );
-
+print ( 'isdefult  is $isDefault');
+      // Emit success and reset the state
       emit(AddressesUpdated());
-loadAddresses();
+
+      // Reset all variables and clear controllers
+      resetFields();
+
+      // Load updated addresses
+      loadAddresses();
+
+      // Fetch updated user addresses in home cubit
       getIt<HomeCubit>().fetchUserAddresses(context);
+
+      // Show success message via Toast
       Fluttertoast.showToast(
         msg: LocaleKeys.addressEditedSuccess.tr(), // Localized message
         toastLength: Toast.LENGTH_SHORT,  // You can use LENGTH_SHORT or LENGTH_LONG
@@ -476,20 +487,43 @@ loadAddresses();
         textColor: Colors.white,          // White text color
         fontSize: 16.0,                   // Font size
       );
+
+      // Navigate to HomeLayout
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(builder: (_) => HomeLayout()),
             (route) => false,
       );
-     } catch (e) {
+    } catch (e) {
       emit(AddressesError(error: e.toString()));
+
+      // Show error alert
       getIt<AlertService>().showAlert(
         context: context,
-        title:   LocaleKeys.error.tr(),
+        title: LocaleKeys.error.tr(),
         subtitle: e.toString(),
         status: AlertStatus.error,
       );
     }
   }
+
+  void resetFields() {
+    // Reset all variables related to the address form
+    selectedGovernorateId = null;
+    selectedGovernorateName = null;
+    selectedCityId = null;
+    selectedCityName = null;
+    selectedDistrictId = null;
+    selectedDistrictName = null;
+    address = '';
+    floor = '';
+    apartmentNumber = '';
+
+    // Clear all text controllers
+    addressController.clear();
+    floorController.clear();
+    apartmentNumberController.clear();
+  }
+
   Future<void> deleteAddress(int addressId) async {
     try {
       emit(AddressesLoading());

@@ -1,7 +1,9 @@
 import 'dart:developer';
+import 'package:bakeHouse/app.dart';
 import 'package:bakeHouse/config/routes/app_routes.dart';
 import 'package:bakeHouse/core/services/alert_service.dart';
 import 'package:bakeHouse/features/addresses/domain/entities/user_address_entity.dart';
+import 'package:bakeHouse/features/addresses/presentation/widgets/custom_drop_down_for_edit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bakeHouse/core/utils/app_colors.dart';
@@ -36,26 +38,24 @@ class _EditAddressScreenState extends State<EditAddressScreen> {
     return null;
   }
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
 
-    final cubit = getIt<AddressesCubit>();
-    address = ModalRoute.of(context)!.settings.arguments as UserAddressEntity;
-
-    cubit.updateGovernorate(address.street?.area?.city?.id.toString() ?? "", address.street?.area?.city?.name ?? "");
-    cubit.updateCity(address.street?.area?.id.toString() ?? "", address.street?.area?.name ?? "");
-    cubit.updateDistrict(address.street?.id.toString() ?? "", address.street?.name ?? "");
-    cubit.addressController.text = address.fullAddress ?? "";
-    cubit.floorController.text = address.floor ?? "";
-    cubit.apartmentNumberController.text = address.apartmentNumber ?? "";
-  }
 
   @override
   Widget build(BuildContext context) {
+
+    final cubit = context.read<AddressesCubit>();
+     address = ModalRoute.of(context)!.settings.arguments as UserAddressEntity;
+
+      cubit.addressController.text = address.fullAddress ?? "";
+      cubit.floorController.text = address.floor ?? "";
+      cubit.apartmentNumberController.text = address.apartmentNumber ?? "";
+
+
     return WillPopScope(
       onWillPop: () async {
         getIt<AddressesCubit>().loadAddresses();
+        context.read<AddressesCubit>().resetFields();
+
         return true;
       },
       child: Scaffold(
@@ -63,13 +63,13 @@ class _EditAddressScreenState extends State<EditAddressScreen> {
           title: LocaleKeys.editAddress.tr(),
           onBackPressed: () async {
             await getIt<AddressesCubit>().loadAddresses();
+            context.read<AddressesCubit>().resetFields();
+
             Navigator.pop(context);
           },
         ),
         body: BlocBuilder<AddressesCubit, AddressesState>(
           builder: (context, state) {
-            final cubit = context.read<AddressesCubit>();
-
             return SingleChildScrollView(
               child: Padding(
                 padding: EdgeInsets.all(16.w),
@@ -79,12 +79,15 @@ class _EditAddressScreenState extends State<EditAddressScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       DropdownTitle(title: LocaleKeys.selectGovernorate.tr()),
-                      CustomDropdownButton(
-                        hint: LocaleKeys.selectGovernorate.tr(),
-                        selectedValue: cubit.selectedGovernorateName,
+                      CustomDropDownForEdit(
+                        hint: address.street?.area?.city?.name ?? "",
+                        selectedValue: cubit.selectedGovernorateName,  // Initial value
                         items: cubit.citiesVariable.map((e) => e.name).toList(),
                         onChanged: (value) {
                           final selectedGovernorate = cubit.citiesVariable.firstWhere((city) => city.name == value);
+                          cubit.selectedGovernorateName = selectedGovernorate.name;
+                          cubit.selectedCityName = ""; // Reset city
+                          cubit.selectedDistrictName = ""; // Reset district
                           cubit.updateGovernorate(selectedGovernorate.id.toString(), selectedGovernorate.name);
                           cubit.updateCity(null, null);
                           cubit.updateDistrict(null, null);
@@ -94,25 +97,29 @@ class _EditAddressScreenState extends State<EditAddressScreen> {
                       SizedBox(height: 10.h),
 
                       DropdownTitle(title: LocaleKeys.selectCity.tr()),
-                      CustomDropdownButton(
-                        hint: LocaleKeys.selectCity.tr(),
-                        selectedValue: cubit.selectedCityName,
+                      CustomDropDownForEdit(
+                        hint: address.street?.area?.name ?? "",
+                        selectedValue: cubit.selectedCityName,  // Initial value
                         items: cubit.areasVariable.map((e) => e.name).toList(),
                         onChanged: (value) {
                           final selectedCity = cubit.areasVariable.firstWhere((area) => area.name == value);
+                          cubit.selectedCityName = selectedCity.name;
+                          cubit.selectedDistrictName = ""; // Reset district
                           cubit.updateCity(selectedCity.id.toString(), selectedCity.name);
+                          cubit.updateDistrict(null, null);
                         },
                         validator: (value) => validateDropdown(value, LocaleKeys.selectCity.tr()),
                       ),
                       SizedBox(height: 10.h),
 
                       DropdownTitle(title: LocaleKeys.selectDistrict.tr()),
-                      CustomDropdownButton(
-                        hint: LocaleKeys.selectDistrict.tr(),
-                        selectedValue: cubit.selectedDistrictName,
+                      CustomDropDownForEdit(
+                        hint: address.street?.name ?? "",
+                        selectedValue: cubit.selectedDistrictName,  // Initial value
                         items: cubit.streetsVariable.map((e) => e.name).toList(),
                         onChanged: (value) {
                           final selectedStreet = cubit.streetsVariable.firstWhere((street) => street.name == value);
+                          cubit.selectedDistrictName = selectedStreet.name;
                           cubit.updateDistrict(selectedStreet.id.toString(), selectedStreet.name);
                         },
                         validator: (value) => validateDropdown(value, LocaleKeys.selectDistrict.tr()),
@@ -202,7 +209,7 @@ class _EditAddressScreenState extends State<EditAddressScreen> {
                           fontSize: 16.sp,
                         ),
                         text: LocaleKeys.continu.tr(),
-                        onPressed: () async{
+                        onPressed: () async {
                           final isValid = _formKey.currentState?.validate() ?? false;
                           final errors = <String>[];
 
@@ -212,13 +219,15 @@ class _EditAddressScreenState extends State<EditAddressScreen> {
                             errors.add(LocaleKeys.missingFields.tr());
                           }
                           if (cubit.selectedGovernorateId == null || cubit.selectedGovernorateId!.isEmpty) {
-                            errors.add(LocaleKeys.requiredGovernorate.tr());
-                          }
+                            cubit.updateGovernorate(address.street?.area?.city?.id.toString() ?? "", address.street?.area?.city?.name ?? "");
+
+                           }
                           if (cubit.selectedCityId == null || cubit.selectedCityId!.isEmpty) {
-                            errors.add(LocaleKeys.requiredCity.tr());
-                          }
+                            cubit.updateCity(address.street?.area?.id.toString() ?? "", address.street?.area?.name ?? "");
+                           }
                           if (cubit.selectedDistrictId == null || cubit.selectedDistrictId!.isEmpty) {
-                            errors.add(LocaleKeys.requiredDistrict.tr());
+                            cubit.updateDistrict(address.street?.id .toString()?? "" ?? "", address.street?.area?.name ?? "");
+
                           }
 
                           if (errors.isNotEmpty) {
@@ -228,31 +237,33 @@ class _EditAddressScreenState extends State<EditAddressScreen> {
                               subtitle: errors.join('\n'),
                               status: AlertStatus.error,
                             );
-                          } else   {
-                          await  context.read<AddressesCubit>().getCurrentLocation();  // Fetch current location after delay
-
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => EditAddressMapScreen(
-                                  addressId: address.id ?? 0,
-                                  cityId: cubit.selectedGovernorateId != null
-                                      ? int.parse(cubit.selectedGovernorateId!)
-                                      : 0,
-                                  areaId: cubit.selectedCityId != null
-                                      ? int.parse(cubit.selectedCityId!)
-                                      : 0,
-                                  streetId: cubit.selectedDistrictId != null
-                                      ? int.parse(cubit.selectedDistrictId!)
-                                      : 0,
-                                  fullAddress: cubit.addressController.text,
-                                  buildingNumber: cubit.floorController.text,
-                                  floor: cubit.floorController.text,
-                                  apartmentNumber: cubit.apartmentNumberController.text,
-                                  isDefault: address.isDefault == 1 ? true : false,
+                          } else {
+                            await context.read<AddressesCubit>().getCurrentLocation().then((value) {
+                              return  Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => EditAddressMapScreen(
+                                    addressId: address.id ?? 0,
+                                    cityId: cubit.selectedGovernorateId != null
+                                        ? int.parse(cubit.selectedGovernorateId!)
+                                        : 0,
+                                    areaId: cubit.selectedCityId != null
+                                        ? int.parse(cubit.selectedCityId!)
+                                        : 0,
+                                    streetId: cubit.selectedDistrictId != null
+                                        ? int.parse(cubit.selectedDistrictId!)
+                                        : 0,
+                                    fullAddress: cubit.addressController.text,
+                                    buildingNumber: cubit.floorController.text,
+                                    floor: cubit.floorController.text,
+                                    apartmentNumber: cubit.apartmentNumberController.text,
+                                    isDefault: address.isDefault == 1 ? true : false,
+                                  ),
                                 ),
-                              ),
-                            );
+                              );
+                            },);
+
+
                           }
                         },
                         style: ElevatedButton.styleFrom(

@@ -42,197 +42,208 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: CustomAppBar(
-        title: LocaleKeys.deliveryAddress.tr(),
-        onBackPressed: () => Navigator.pop(context),
-      ),
-      body: BlocBuilder<AddressesCubit, AddressesState>(
-        builder: (context, state) {
-          final cubit = context.read<AddressesCubit>();
+    return WillPopScope(
+      onWillPop: () async {
+        getIt<AddressesCubit>().loadAddresses();
+        context.read<AddressesCubit>().resetFields();
 
-          return SingleChildScrollView(
-            child: Padding(
-              padding: EdgeInsets.all(16.w),
-              child: Form(
-                  key: _formKey,
-                  child: Column(
+        return true;
+      },
+      child: Scaffold(
+        appBar: CustomAppBar(
+          title: LocaleKeys.deliveryAddress.tr(),
+          onBackPressed: () async {
+            await getIt<AddressesCubit>().loadAddresses();
+            context.read<AddressesCubit>().resetFields();
+            Navigator.pop(context);
+          },        ),
+        body: BlocBuilder<AddressesCubit, AddressesState>(
+          builder: (context, state) {
+            final cubit = context.read<AddressesCubit>();
+
+            return SingleChildScrollView(
+              child: Padding(
+                padding: EdgeInsets.all(16.w),
+                child: Form(
+                    key: _formKey,
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                    DropdownTitle(title: LocaleKeys.selectGovernorate.tr()),
+                CustomDropdownButton(
+                  hint: LocaleKeys.selectGovernorate.tr(),
+                  selectedValue: cubit.selectedGovernorateName,
+                  items: cubit.citiesVariable.map((e) => e.name).toList(),
+                  onChanged: (value) {
+                    final selectedGovernorate = cubit.citiesVariable.firstWhere((city) => city.name == value);
+                    cubit.updateGovernorate(selectedGovernorate.id.toString(), selectedGovernorate.name);
+                    cubit.updateCity(null, null);
+                    cubit.updateDistrict(null, null);
+                  },
+                  validator: (value) => validateDropdown(value, LocaleKeys.selectGovernorate.tr()),
+                ),
+                SizedBox(height: 10.h),
+
+                DropdownTitle(title: LocaleKeys.selectCity.tr()),
+                CustomDropdownButton(
+                  hint: LocaleKeys.selectCity.tr(),
+                  selectedValue: cubit.selectedCityName,
+                  items: cubit.areasVariable.map((e) => e.name).toList(),
+                  onChanged: (value) {
+                    final selectedCity = cubit.areasVariable.firstWhere((area) => area.name == value);
+                    cubit.updateCity(selectedCity.id.toString(), selectedCity.name);
+                  },
+                  validator: (value) => validateDropdown(value, LocaleKeys.selectCity.tr()),
+                ),
+                SizedBox(height: 10.h),
+
+                DropdownTitle(title: LocaleKeys.selectDistrict.tr()),
+                CustomDropdownButton(
+                  hint: LocaleKeys.selectDistrict.tr(),
+                  selectedValue: cubit.selectedDistrictName,
+                  items: cubit.streetsVariable.map((e) => e.name).toList(),
+                  onChanged: (value) {
+                    final selectedStreet = cubit.streetsVariable.firstWhere((street) => street.name == value);
+                    cubit.updateDistrict(selectedStreet.id.toString(), selectedStreet.name);
+                  },
+                  validator: (value) => validateDropdown(value, LocaleKeys.selectDistrict.tr()),
+                ),
+                SizedBox(height: 10.h),
+
+                DropdownTitle(title: LocaleKeys.addressHint.tr()),
+                CustomTextFormFieldWidget(
+                  controller: cubit.addressController,
+                  hint: LocaleKeys.addressHint.tr(),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return LocaleKeys.requiredAddress.tr();
+                    }
+                    return null;
+                  },
+                  prefixIcon: Padding(
+                    padding: EdgeInsets.all(12.w),
+                    child: Assets.icons.locationOutline.svg(
+                      colorFilter: ColorFilter.mode(AppColors.hintColor, BlendMode.srcIn),
+                    ),
+                  ),
+                  fillColor: AppColors.stroke.withOpacity(0.1),
+                  textColor: AppColors.mainTextColor,
+                ),
+                SizedBox(height: 10.h),
+
+                Row(
+                  children: [
+                    Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                  DropdownTitle(title: LocaleKeys.selectGovernorate.tr()),
-              CustomDropdownButton(
-                hint: LocaleKeys.selectGovernorate.tr(),
-                selectedValue: cubit.selectedGovernorateName,
-                items: cubit.citiesVariable.map((e) => e.name).toList(),
-                onChanged: (value) {
-                  final selectedGovernorate = cubit.citiesVariable.firstWhere((city) => city.name == value);
-                  cubit.updateGovernorate(selectedGovernorate.id.toString(), selectedGovernorate.name);
-                  cubit.updateCity(null, null);
-                  cubit.updateDistrict(null, null);
-                },
-                validator: (value) => validateDropdown(value, LocaleKeys.selectGovernorate.tr()),
-              ),
-              SizedBox(height: 10.h),
+                      children: [
+                        DropdownTitle(title: LocaleKeys.floor.tr()),
+                        SizedBox(
+                          width: 95.w,
+                          child: CustomTextFormFieldWidget(
+                            controller: cubit.floorController,
+                            hint: LocaleKeys.floor.tr(),
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return LocaleKeys.requiredFloor.tr();
+                              }
+                              return null;
+                            },
+                            fillColor: AppColors.stroke.withOpacity(0.1),
+                            textColor: AppColors.mainTextColor,
+                          ),
+                        ),
+                      ],
+                    ),
+                    SizedBox(width: 10.w),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        DropdownTitle(title: LocaleKeys.apartment.tr()),
+                        SizedBox(
+                          width: 95.w,
+                          child: CustomTextFormFieldWidget(
+                            controller: cubit.apartmentNumberController,
+                            hint: LocaleKeys.apartment.tr(),
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return LocaleKeys.requiredApartment.tr();
+                              }
+                              return null;
+                            },
+                            fillColor: AppColors.stroke.withOpacity(0.1),
+                            textColor: AppColors.mainTextColor,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                SizedBox(height: 17.h),
 
-              DropdownTitle(title: LocaleKeys.selectCity.tr()),
-              CustomDropdownButton(
-                hint: LocaleKeys.selectCity.tr(),
-                selectedValue: cubit.selectedCityName,
-                items: cubit.areasVariable.map((e) => e.name).toList(),
-                onChanged: (value) {
-                  final selectedCity = cubit.areasVariable.firstWhere((area) => area.name == value);
-                  cubit.updateCity(selectedCity.id.toString(), selectedCity.name);
-                },
-                validator: (value) => validateDropdown(value, LocaleKeys.selectCity.tr()),
-              ),
-              SizedBox(height: 10.h),
+                Text(
+                  LocaleKeys.locationWarning.tr(),
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: AppColors.mainTextColor,
+                    fontSize: 12.sp,
+                    fontWeight: FontWeight.w300,
+                  ),
+                ),
+                SizedBox(height: 17.h),
 
-              DropdownTitle(title: LocaleKeys.selectDistrict.tr()),
-              CustomDropdownButton(
-                hint: LocaleKeys.selectDistrict.tr(),
-                selectedValue: cubit.selectedDistrictName,
-                items: cubit.streetsVariable.map((e) => e.name).toList(),
-                onChanged: (value) {
-                  final selectedStreet = cubit.streetsVariable.firstWhere((street) => street.name == value);
-                  cubit.updateDistrict(selectedStreet.id.toString(), selectedStreet.name);
-                },
-                validator: (value) => validateDropdown(value, LocaleKeys.selectDistrict.tr()),
-              ),
-              SizedBox(height: 10.h),
+                CustomElevatedButtonWidget(
+                    btnWidth: double.infinity,
+                    btnHeight: 50.h,
+                    textStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: AppColors.white,
+                      fontWeight: FontWeight.w500,
+                      fontSize: 16.sp,
+                    ),
+                    text: LocaleKeys.continu.tr(),
+                onPressed: () {
+                  final isValid = _formKey.currentState?.validate() ?? false;
+                  final errors = <String>[];
 
-              DropdownTitle(title: LocaleKeys.addressHint.tr()),
-              CustomTextFormFieldWidget(
-                controller: cubit.addressController,
-                hint: LocaleKeys.addressHint.tr(),
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return LocaleKeys.requiredAddress.tr();
+                  if (!cubit.addressController.text.isNotEmpty ||
+                      !cubit.floorController.text.isNotEmpty ||
+                      !cubit.apartmentNumberController.text.isNotEmpty) {
+                    errors.add(LocaleKeys.missingFields.tr());
                   }
-                  return null;
+                  if (cubit.selectedGovernorateId == null || cubit.selectedGovernorateId!.isEmpty) {
+                    errors.add(LocaleKeys.requiredGovernorate.tr());
+                  }
+                  if (cubit.selectedCityId == null || cubit.selectedCityId!.isEmpty) {
+                    errors.add(LocaleKeys.requiredCity.tr());
+                  }
+                  if (cubit.selectedDistrictId == null || cubit.selectedDistrictId!.isEmpty) {
+                    errors.add(LocaleKeys.requiredDistrict.tr());
+                  }
+
+                  if (errors.isNotEmpty) {
+                    getIt<AlertService>().showAlert(
+                      context: context,
+                      title: LocaleKeys.error.tr(),
+                      subtitle: errors.join('\n'),
+                      status: AlertStatus.error,
+                    );
+                  } else {
+                    log('Form is valid');
+                    Navigator.pushNamed(context, AppRoutes.addressMapScreen);
+                  }
                 },
-                prefixIcon: Padding(
-                  padding: EdgeInsets.all(12.w),
-                  child: Assets.icons.locationOutline.svg(
-                    colorFilter: ColorFilter.mode(AppColors.hintColor, BlendMode.srcIn),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.mainColor,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(30.r),
                   ),
                 ),
-                fillColor: AppColors.stroke.withOpacity(0.1),
-                textColor: AppColors.mainTextColor,
-              ),
-              SizedBox(height: 10.h),
-
-              Row(
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      DropdownTitle(title: LocaleKeys.floor.tr()),
-                      SizedBox(
-                        width: 95.w,
-                        child: CustomTextFormFieldWidget(
-                          controller: cubit.floorController,
-                          hint: LocaleKeys.floor.tr(),
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return LocaleKeys.requiredFloor.tr();
-                            }
-                            return null;
-                          },
-                          fillColor: AppColors.stroke.withOpacity(0.1),
-                          textColor: AppColors.mainTextColor,
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(width: 10.w),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      DropdownTitle(title: LocaleKeys.apartment.tr()),
-                      SizedBox(
-                        width: 95.w,
-                        child: CustomTextFormFieldWidget(
-                          controller: cubit.apartmentNumberController,
-                          hint: LocaleKeys.apartment.tr(),
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return LocaleKeys.requiredApartment.tr();
-                            }
-                            return null;
-                          },
-                          fillColor: AppColors.stroke.withOpacity(0.1),
-                          textColor: AppColors.mainTextColor,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-              SizedBox(height: 17.h),
-
-              Text(
-                LocaleKeys.locationWarning.tr(),
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: AppColors.mainTextColor,
-                  fontSize: 12.sp,
-                  fontWeight: FontWeight.w300,
-                ),
-              ),
-              SizedBox(height: 17.h),
-
-              CustomElevatedButtonWidget(
-                  btnWidth: double.infinity,
-                  btnHeight: 50.h,
-                  textStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: AppColors.white,
-                    fontWeight: FontWeight.w500,
-                    fontSize: 16.sp,
-                  ),
-                  text: LocaleKeys.continu.tr(),
-              onPressed: () {
-                final isValid = _formKey.currentState?.validate() ?? false;
-                final errors = <String>[];
-
-                if (!cubit.addressController.text.isNotEmpty ||
-                    !cubit.floorController.text.isNotEmpty ||
-                    !cubit.apartmentNumberController.text.isNotEmpty) {
-                  errors.add(LocaleKeys.missingFields.tr());
-                }
-                if (cubit.selectedGovernorateId == null || cubit.selectedGovernorateId!.isEmpty) {
-                  errors.add(LocaleKeys.requiredGovernorate.tr());
-                }
-                if (cubit.selectedCityId == null || cubit.selectedCityId!.isEmpty) {
-                  errors.add(LocaleKeys.requiredCity.tr());
-                }
-                if (cubit.selectedDistrictId == null || cubit.selectedDistrictId!.isEmpty) {
-                  errors.add(LocaleKeys.requiredDistrict.tr());
-                }
-
-                if (errors.isNotEmpty) {
-                  getIt<AlertService>().showAlert(
-                    context: context,
-                    title: LocaleKeys.error.tr(),
-                    subtitle: errors.join('\n'),
-                    status: AlertStatus.error,
-                  );
-                } else {
-                  log('Form is valid');
-                  Navigator.pushNamed(context, AppRoutes.addressMapScreen);
-                }
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.mainColor,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(30.r),
-                ),
-              ),
-            )
-            ],
-          ),
-          ),
-          ),
-          );
-        },
+              )
+              ],
+            ),
+            ),
+            ),
+            );
+          },
+        ),
       ),
     );
   }
