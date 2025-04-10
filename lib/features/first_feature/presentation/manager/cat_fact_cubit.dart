@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bakeHouse/core/usecases/usecase.dart';
-import 'package:bakeHouse/features/first_feature/domain/entities/cat_fact_entity.dart';
+import 'package:freshBakes/core/usecases/usecase.dart';
+import 'package:freshBakes/features/first_feature/domain/entities/cat_fact_entity.dart';
 import 'package:meta/meta.dart';
 
 import '../../domain/use_cases/first_feature_uc.dart';

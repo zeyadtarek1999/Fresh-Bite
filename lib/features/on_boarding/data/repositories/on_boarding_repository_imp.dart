@@ -1,8 +1,8 @@
 import 'dart:developer';
 
-import 'package:bakeHouse/features/on_boarding/data/data_sources/on_boarding_remote_data_source.dart';
-import 'package:bakeHouse/features/on_boarding/domain/entities/setting_entity.dart';
-import 'package:bakeHouse/features/on_boarding/domain/repositories/on_boarding_repository.dart';
+import 'package:freshBakes/features/on_boarding/data/data_sources/on_boarding_remote_data_source.dart';
+import 'package:freshBakes/features/on_boarding/domain/entities/setting_entity.dart';
+import 'package:freshBakes/features/on_boarding/domain/repositories/on_boarding_repository.dart';
 
 class OnboardingRepositoryImpl implements OnboardingRepository {
   final OnboardingRemoteDataSource remoteDataSource;

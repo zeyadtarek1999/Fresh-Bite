@@ -1,7 +1,7 @@
 import 'dart:developer';
 
-import 'package:bakeHouse/core/api/api_consumer.dart';
-import 'package:bakeHouse/features/cart/data/models/order_model.dart';
+import 'package:freshBakes/core/api/api_consumer.dart';
+import 'package:freshBakes/features/cart/data/models/order_model.dart';
 
 import '../../../../core/api/end_points.dart';
 

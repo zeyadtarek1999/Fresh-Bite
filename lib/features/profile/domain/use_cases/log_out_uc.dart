@@ -1,4 +1,4 @@
-import 'package:bakeHouse/features/profile/domain/repositories/profile_repository.dart';
+import 'package:freshBakes/features/profile/domain/repositories/profile_repository.dart';
 
 class LogOutUseCase {
   final ProfileRepository profileRepository;

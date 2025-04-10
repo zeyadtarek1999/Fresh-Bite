@@ -1,6 +1,6 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:bakeHouse/injection_container.dart';
+import 'package:freshBakes/injection_container.dart';
 
 class CacheHelper {
   final sharedPref = getIt<SharedPreferences>();

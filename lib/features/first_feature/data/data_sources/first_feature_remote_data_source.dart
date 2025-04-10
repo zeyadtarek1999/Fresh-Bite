@@ -1,5 +1,5 @@
-import 'package:bakeHouse/core/api/api_consumer.dart';
-import 'package:bakeHouse/features/first_feature/data/models/cat_fact_model.dart';
+import 'package:freshBakes/core/api/api_consumer.dart';
+import 'package:freshBakes/features/first_feature/data/models/cat_fact_model.dart';
 
 abstract class FirstFeatureRemoteDataSource {
   Future<CatFactModel> getCatFact();

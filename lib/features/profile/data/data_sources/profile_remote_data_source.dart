@@ -1,7 +1,7 @@
 import 'dart:developer';
-import 'package:bakeHouse/core/api/api_consumer.dart';
-import 'package:bakeHouse/features/profile/data/models/profile_model.dart';
-import 'package:bakeHouse/features/profile/data/models/terms_model.dart';
+import 'package:freshBakes/core/api/api_consumer.dart';
+import 'package:freshBakes/features/profile/data/models/profile_model.dart';
+import 'package:freshBakes/features/profile/data/models/terms_model.dart';
 import '../../../../core/api/end_points.dart';
 
 abstract class ProfileRemoteDataSource {

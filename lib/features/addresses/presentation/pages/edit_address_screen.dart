@@ -1,14 +1,14 @@
 import 'dart:developer';
-import 'package:bakeHouse/app.dart';
-import 'package:bakeHouse/config/routes/app_routes.dart';
-import 'package:bakeHouse/core/services/alert_service.dart';
-import 'package:bakeHouse/features/addresses/domain/entities/user_address_entity.dart';
-import 'package:bakeHouse/features/addresses/presentation/widgets/custom_drop_down_for_edit.dart';
+import 'package:freshBakes/app.dart';
+import 'package:freshBakes/config/routes/app_routes.dart';
+import 'package:freshBakes/core/services/alert_service.dart';
+import 'package:freshBakes/features/addresses/domain/entities/user_address_entity.dart';
+import 'package:freshBakes/features/addresses/presentation/widgets/custom_drop_down_for_edit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bakeHouse/core/utils/app_colors.dart';
-import 'package:bakeHouse/features/addresses/presentation/manager/addresses_cubit.dart';
-import 'package:bakeHouse/generated/locale_keys.g.dart';
+import 'package:freshBakes/core/utils/app_colors.dart';
+import 'package:freshBakes/features/addresses/presentation/manager/addresses_cubit.dart';
+import 'package:freshBakes/generated/locale_keys.g.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:easy_localization/easy_localization.dart';
 import '../../../../core/enum/alert_enum.dart';
@@ -37,7 +37,11 @@ class _EditAddressScreenState extends State<EditAddressScreen> {
     }
     return null;
   }
-
+@override
+  void initState() {
+  getIt<AddressesCubit>().fetchCities();
+    super.initState();
+  }
 
 
   @override

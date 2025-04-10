@@ -1,4 +1,4 @@
-import 'package:bakeHouse/features/first_feature/domain/entities/cat_fact_entity.dart';
+import 'package:freshBakes/features/first_feature/domain/entities/cat_fact_entity.dart';
 
 class CatFactModel extends CatFactEntity {
   CatFactModel({

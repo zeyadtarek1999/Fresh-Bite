@@ -1,4 +1,4 @@
-import 'package:bakeHouse/features/auth/forget_password/domain/repositories/forget_pass_repository.dart';
+import 'package:freshBakes/features/auth/forget_password/domain/repositories/forget_pass_repository.dart';
 
 class ResetPasswordUseCase {
   final ForgetPasswordRepository repository;

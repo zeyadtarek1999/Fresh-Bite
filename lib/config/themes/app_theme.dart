@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:bakeHouse/gen/fonts.gen.dart';
+import 'package:freshBakes/gen/fonts.gen.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../core/utils/app_colors.dart';
 import '../../core/utils/font_details.dart';

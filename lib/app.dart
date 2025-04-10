@@ -1,9 +1,9 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:bakeHouse/config/themes/app_theme.dart';
+import 'package:freshBakes/config/themes/app_theme.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import 'package:bakeHouse/config/routes/app_routes.dart';
+import 'package:freshBakes/config/routes/app_routes.dart';
 import 'dart:ui' as ui;
 
 import 'core/utils/text_direction.dart';
@@ -30,7 +30,7 @@ class MyApp extends StatelessWidget {
             supportedLocales: context.supportedLocales,
             locale: context.locale,
             debugShowCheckedModeBanner: false,
-            title: 'Bake House',
+            title: 'Fresh Bite',
             initialRoute: AppRoutes.onBoardingScreen,
             routes: AppRoutes.routes,
             builder: (context, child) {

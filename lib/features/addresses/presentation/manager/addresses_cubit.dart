@@ -3,25 +3,25 @@ import 'dart:developer';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bakeHouse/app.dart';
-import 'package:bakeHouse/core/enum/alert_enum.dart';
-import 'package:bakeHouse/core/services/alert_service.dart';
-import 'package:bakeHouse/features/addresses/domain/entities/add_address_entity.dart';
-import 'package:bakeHouse/features/addresses/domain/entities/user_address_entity.dart';
-import 'package:bakeHouse/features/addresses/domain/entities/city_entity.dart';
-import 'package:bakeHouse/features/addresses/domain/entities/area_entity.dart';
-import 'package:bakeHouse/features/addresses/domain/entities/streat_address_entity.dart';
-import 'package:bakeHouse/features/addresses/domain/use_cases/add_address_uc.dart';
-import 'package:bakeHouse/features/addresses/domain/use_cases/delete_address_uc.dart';
-import 'package:bakeHouse/features/addresses/domain/use_cases/get_area_uc.dart';
-import 'package:bakeHouse/features/addresses/domain/use_cases/get_cities_uc.dart';
-import 'package:bakeHouse/features/addresses/domain/use_cases/get_streat_uc.dart';
-import 'package:bakeHouse/features/addresses/domain/use_cases/get_user_address_uc.dart';
-import 'package:bakeHouse/features/addresses/domain/use_cases/update_address_uc.dart';
-import 'package:bakeHouse/features/home/presentation/manager/home_cubit.dart';
-import 'package:bakeHouse/features/home_layout/presentation/pages/home_layout.dart';
-import 'package:bakeHouse/generated/locale_keys.g.dart';
-import 'package:bakeHouse/injection_container.dart';
+import 'package:freshBakes/app.dart';
+import 'package:freshBakes/core/enum/alert_enum.dart';
+import 'package:freshBakes/core/services/alert_service.dart';
+import 'package:freshBakes/features/addresses/domain/entities/add_address_entity.dart';
+import 'package:freshBakes/features/addresses/domain/entities/user_address_entity.dart';
+import 'package:freshBakes/features/addresses/domain/entities/city_entity.dart';
+import 'package:freshBakes/features/addresses/domain/entities/area_entity.dart';
+import 'package:freshBakes/features/addresses/domain/entities/streat_address_entity.dart';
+import 'package:freshBakes/features/addresses/domain/use_cases/add_address_uc.dart';
+import 'package:freshBakes/features/addresses/domain/use_cases/delete_address_uc.dart';
+import 'package:freshBakes/features/addresses/domain/use_cases/get_area_uc.dart';
+import 'package:freshBakes/features/addresses/domain/use_cases/get_cities_uc.dart';
+import 'package:freshBakes/features/addresses/domain/use_cases/get_streat_uc.dart';
+import 'package:freshBakes/features/addresses/domain/use_cases/get_user_address_uc.dart';
+import 'package:freshBakes/features/addresses/domain/use_cases/update_address_uc.dart';
+import 'package:freshBakes/features/home/presentation/manager/home_cubit.dart';
+import 'package:freshBakes/features/home_layout/presentation/pages/home_layout.dart';
+import 'package:freshBakes/generated/locale_keys.g.dart';
+import 'package:freshBakes/injection_container.dart';
 import 'package:fluttertoast/fluttertoast.dart';
  import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:location/location.dart';
@@ -469,7 +469,7 @@ print ( 'isdefult  is $isDefault');
       emit(AddressesUpdated());
 
       // Reset all variables and clear controllers
-      resetFields();
+    await  resetFields();
 
       // Load updated addresses
       loadAddresses();
@@ -506,7 +506,7 @@ print ( 'isdefult  is $isDefault');
     }
   }
 
-  void resetFields() {
+  Future<void> resetFields() async {
     // Reset all variables related to the address form
     selectedGovernorateId = null;
     selectedGovernorateName = null;

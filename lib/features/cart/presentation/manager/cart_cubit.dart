@@ -2,20 +2,21 @@ import 'package:bloc/bloc.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:bakeHouse/config/routes/app_routes.dart';
-import 'package:bakeHouse/core/app_constants/local_cache_keys.dart';
-import 'package:bakeHouse/core/enum/alert_enum.dart';
-import 'package:bakeHouse/core/helpers/cart_sql.dart';
-import 'package:bakeHouse/core/helpers/shared_prefrences.dart';
-import 'package:bakeHouse/core/services/alert_service.dart';
-import 'package:bakeHouse/features/addresses/presentation/manager/addresses_cubit.dart';
-import 'package:bakeHouse/features/cart/data/models/cart_item.dart';
-import 'package:bakeHouse/features/cart/domain/entities/order_entity.dart';
-import 'package:bakeHouse/features/cart/domain/use_cases/make_order_uc.dart';
-import 'package:bakeHouse/features/cart/presentation/widgets/minimum_order_dialog.dart';
-import 'package:bakeHouse/features/home/domain/entities/products_entity.dart';
-import 'package:bakeHouse/generated/locale_keys.g.dart';
-import 'package:bakeHouse/injection_container.dart';
+import 'package:freshBakes/config/routes/app_routes.dart';
+import 'package:freshBakes/core/app_constants/local_cache_keys.dart';
+import 'package:freshBakes/core/enum/alert_enum.dart';
+import 'package:freshBakes/core/helpers/cart_sql.dart';
+import 'package:freshBakes/core/helpers/shared_prefrences.dart';
+import 'package:freshBakes/core/services/alert_service.dart';
+import 'package:freshBakes/features/addresses/presentation/manager/addresses_cubit.dart';
+import 'package:freshBakes/features/cart/data/models/cart_item.dart';
+import 'package:freshBakes/features/cart/domain/entities/order_entity.dart';
+import 'package:freshBakes/features/cart/domain/use_cases/make_order_uc.dart';
+import 'package:freshBakes/features/cart/presentation/widgets/minimum_order_dialog.dart';
+import 'package:freshBakes/features/home/domain/entities/products_entity.dart';
+import 'package:freshBakes/features/home/presentation/manager/home_cubit.dart';
+import 'package:freshBakes/generated/locale_keys.g.dart';
+import 'package:freshBakes/injection_container.dart';
 import 'package:meta/meta.dart';
 
 part 'cart_state.dart';
@@ -85,7 +86,10 @@ class CartCubit extends Cubit<CartState> {
   void increaseQuantity(String id) {
     final item = _cartItems.firstWhere((item) => item.id == id);
     item.quantity++;
-    _cartDb.updateProductQuantity(int.parse(item.id), item.quantity);  
+    _cartDb.updateProductQuantity(int.parse(item.id), item.quantity);
+    getIt<HomeCubit>().updateCartBadgeCount();
+    getIt<HomeCubit>().increaseQuantityById(int.parse(item.id));
+
     emit(CartUpdated());
   }
 
@@ -94,7 +98,10 @@ class CartCubit extends Cubit<CartState> {
     final item = _cartItems.firstWhere((item) => item.id == id);
     if (item.quantity > 1) {
       item.quantity--;
-      _cartDb.updateProductQuantity(int.parse(item.id), item.quantity);  
+      _cartDb.updateProductQuantity(int.parse(item.id), item.quantity);
+      getIt<HomeCubit>().updateCartBadgeCount();
+      getIt<HomeCubit>().decreaseQuantityById(int.parse(item.id));
+
       emit(CartUpdated());
     }
   }

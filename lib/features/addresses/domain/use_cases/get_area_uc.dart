@@ -1,7 +1,7 @@
 import 'dart:developer';
 
-import 'package:bakeHouse/features/addresses/domain/entities/area_entity.dart';
-import 'package:bakeHouse/features/addresses/domain/repositories/address_repository.dart';
+import 'package:freshBakes/features/addresses/domain/entities/area_entity.dart';
+import 'package:freshBakes/features/addresses/domain/repositories/address_repository.dart';
 
 class GetAreasUseCase {
   final AddressRepository repository;

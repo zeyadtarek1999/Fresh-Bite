@@ -1,11 +1,11 @@
-import 'package:bakeHouse/features/my_orders/domain/entities/orders_entity.dart';
+import 'package:freshBakes/features/my_orders/domain/entities/orders_entity.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bakeHouse/core/utils/app_colors.dart';
-import 'package:bakeHouse/gen/assets.gen.dart';
-import 'package:bakeHouse/generated/locale_keys.g.dart';
-import 'package:bakeHouse/shared_widgets/cached_network_image_widget.dart';
+import 'package:freshBakes/core/utils/app_colors.dart';
+import 'package:freshBakes/gen/assets.gen.dart';
+import 'package:freshBakes/generated/locale_keys.g.dart';
+import 'package:freshBakes/shared_widgets/cached_network_image_widget.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 

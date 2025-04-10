@@ -3,11 +3,11 @@ import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
-import 'package:bakeHouse/injection_container.dart';
-import 'package:bakeHouse/core/error/exceptions.dart';
-import 'package:bakeHouse/core/api/api_consumer.dart';
-import 'package:bakeHouse/core/api/app_interceptors.dart';
-import 'package:bakeHouse/core/api/end_points.dart';
+import 'package:freshBakes/injection_container.dart';
+import 'package:freshBakes/core/error/exceptions.dart';
+import 'package:freshBakes/core/api/api_consumer.dart';
+import 'package:freshBakes/core/api/app_interceptors.dart';
+import 'package:freshBakes/core/api/end_points.dart';
 
 import '../../app.dart';
 

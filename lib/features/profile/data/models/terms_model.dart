@@ -1,4 +1,4 @@
-import 'package:bakeHouse/features/profile/domain/entities/terms_entity.dart';
+import 'package:freshBakes/features/profile/domain/entities/terms_entity.dart';
 
 class TermsModel extends TermsEntity {
   final String status;

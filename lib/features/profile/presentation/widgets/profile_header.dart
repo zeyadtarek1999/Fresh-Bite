@@ -1,11 +1,11 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bakeHouse/gen/assets.gen.dart';
+import 'package:freshBakes/gen/assets.gen.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:bakeHouse/core/utils/app_colors.dart';
-import 'package:bakeHouse/shared_widgets/cached_network_image_widget.dart';
-import 'package:bakeHouse/features/profile/presentation/manager/profile_cubit.dart';
+import 'package:freshBakes/core/utils/app_colors.dart';
+import 'package:freshBakes/shared_widgets/cached_network_image_widget.dart';
+import 'package:freshBakes/features/profile/presentation/manager/profile_cubit.dart';
 
 class ProfileHeader extends StatelessWidget {
   final String name;

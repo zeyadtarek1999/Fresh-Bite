@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bakeHouse/config/routes/app_routes.dart';
-import 'package:bakeHouse/core/services/url_launcher_service.dart';
-import 'package:bakeHouse/core/utils/app_colors.dart';
-import 'package:bakeHouse/gen/assets.gen.dart';
-import 'package:bakeHouse/generated/locale_keys.g.dart';
-import 'package:bakeHouse/injection_container.dart';
+import 'package:freshBakes/config/routes/app_routes.dart';
+import 'package:freshBakes/core/services/url_launcher_service.dart';
+import 'package:freshBakes/core/utils/app_colors.dart';
+import 'package:freshBakes/gen/assets.gen.dart';
+import 'package:freshBakes/generated/locale_keys.g.dart';
+import 'package:freshBakes/injection_container.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:easy_localization/easy_localization.dart';
 
@@ -65,20 +65,20 @@ class ProfileScreen extends StatelessWidget {
                       ProfileOption(
                         title: LocaleKeys.customerService.tr(),
                         onTap: () {
-                          // showDialog(
-                          //   context: context,
-                          //   builder: (context) {
-                          //     return CallCenterPopup(
-                          //       onContinue: () {
-                          //         Navigator.pop(context);
-                          //         _urlLauncherService.launchPhoneCall("01144012080");
-                          //       },
-                          //       onCancel: () {
-                          //         Navigator.pop(context);
-                          //       },
-                          //     );
-                          //   },
-                          // );
+                          showDialog(
+                            context: context,
+                            builder: (context) {
+                              return CallCenterPopup(
+                                onContinue: () {
+                                  Navigator.pop(context);
+                                  _urlLauncherService.launchPhoneCall("+20 11 44012080");
+                                },
+                                onCancel: () {
+                                  Navigator.pop(context);
+                                },
+                              );
+                            },
+                          );
                         },
                       ),
                       ProfileOption(

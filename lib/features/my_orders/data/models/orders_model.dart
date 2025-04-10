@@ -1,4 +1,4 @@
-import 'package:bakeHouse/features/my_orders/domain/entities/orders_entity.dart';
+import 'package:freshBakes/features/my_orders/domain/entities/orders_entity.dart';
 
 class OrderModel extends OrderEntity {
   OrderModel({

@@ -1,15 +1,15 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bakeHouse/core/utils/app_colors.dart';
-import 'package:bakeHouse/core/validations/app_validation.dart';
-import 'package:bakeHouse/generated/locale_keys.g.dart';
-import 'package:bakeHouse/injection_container.dart';
-import 'package:bakeHouse/shared_widgets/buttons/elevated_btn_widget.dart';
-import 'package:bakeHouse/shared_widgets/custom_text_form_field.dart';
+import 'package:freshBakes/core/utils/app_colors.dart';
+import 'package:freshBakes/core/validations/app_validation.dart';
+import 'package:freshBakes/generated/locale_keys.g.dart';
+import 'package:freshBakes/injection_container.dart';
+import 'package:freshBakes/shared_widgets/buttons/elevated_btn_widget.dart';
+import 'package:freshBakes/shared_widgets/custom_text_form_field.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:bakeHouse/shared_widgets/custom_app_bar/custom_app_bar.dart';
-import 'package:bakeHouse/features/auth/forget_password/presentation/manager/forger_pass_cubit/forget_pass_cubit.dart';
+import 'package:freshBakes/shared_widgets/custom_app_bar/custom_app_bar.dart';
+import 'package:freshBakes/features/auth/forget_password/presentation/manager/forger_pass_cubit/forget_pass_cubit.dart';
 
 class ChangePassScreen extends StatelessWidget {
   @override

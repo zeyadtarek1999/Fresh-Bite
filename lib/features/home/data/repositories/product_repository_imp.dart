@@ -1,8 +1,8 @@
 import 'dart:developer';
 
-import 'package:bakeHouse/features/home/data/data_sources/products_remote_data_source.dart';
-import 'package:bakeHouse/features/home/domain/entities/products_entity.dart';
-import 'package:bakeHouse/features/home/domain/repositories/product_repository.dart';
+import 'package:freshBakes/features/home/data/data_sources/products_remote_data_source.dart';
+import 'package:freshBakes/features/home/domain/entities/products_entity.dart';
+import 'package:freshBakes/features/home/domain/repositories/product_repository.dart';
 
 class ProductsRepositoryImpl implements ProductsRepository {
   final ProductsRemoteDataSource remoteDataSource;

@@ -2,22 +2,22 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bakeHouse/config/routes/app_routes.dart';
-import 'package:bakeHouse/core/utils/app_colors.dart';
-import 'package:bakeHouse/core/validations/app_validation.dart';
-import 'package:bakeHouse/features/auth/sign_in/presentation/manager/sign_in_cubit.dart';
-import 'package:bakeHouse/gen/assets.gen.dart';
-import 'package:bakeHouse/generated/locale_keys.g.dart';
-import 'package:bakeHouse/injection_container.dart';
-import 'package:bakeHouse/shared_widgets/buttons/elevated_btn_widget.dart';
-import 'package:bakeHouse/shared_widgets/custom_text_form_field.dart';
+import 'package:freshBakes/config/routes/app_routes.dart';
+import 'package:freshBakes/core/utils/app_colors.dart';
+import 'package:freshBakes/core/validations/app_validation.dart';
+import 'package:freshBakes/features/auth/sign_in/presentation/manager/sign_in_cubit.dart';
+import 'package:freshBakes/gen/assets.gen.dart';
+import 'package:freshBakes/generated/locale_keys.g.dart';
+import 'package:freshBakes/injection_container.dart';
+import 'package:freshBakes/shared_widgets/buttons/elevated_btn_widget.dart';
+import 'package:freshBakes/shared_widgets/custom_text_form_field.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class SignInScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (BuildContext context) => getIt<SignInCubit>(),
+    return GestureDetector(onTap: () =>         FocusScope.of(context).unfocus()
+      ,
       child: Scaffold(
         appBar: AppBar(
           surfaceTintColor: Colors.transparent,
@@ -99,7 +99,9 @@ class SignInScreen extends StatelessWidget {
                       SizedBox(height: 10.h),
 
                       TextButton(
-                        onPressed: () => Navigator.pushNamed(context, AppRoutes.forgetPassScreen),
+                        onPressed: () {
+                          FocusScope.of(context).unfocus();                            Navigator.pushNamed(context, AppRoutes.forgetPassScreen);
+                        },
                         child: Text(
                           LocaleKeys.forgotPassword.tr(),
                           style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -132,6 +134,7 @@ class SignInScreen extends StatelessWidget {
                                 cubit.checkFormValidity();
                                 return;
                               } else {
+                                FocusScope.of(context).unfocus();
                                 cubit.signIn(context);
                               }
                             }
@@ -171,7 +174,7 @@ class SignInScreen extends StatelessWidget {
 
                                 ),
                                 recognizer: TapGestureRecognizer()
-                                  ..onTap = () {
+                                  ..onTap = () { FocusScope.of(context).unfocus();
                                     Navigator.pushNamed(context, AppRoutes.registerScreen);
                                   },
                               ),

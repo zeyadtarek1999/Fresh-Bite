@@ -2,15 +2,15 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:bakeHouse/config/routes/app_routes.dart';
-import 'package:bakeHouse/core/enum/alert_enum.dart';
-import 'package:bakeHouse/core/services/alert_service.dart';
-import 'package:bakeHouse/features/auth/forget_password/domain/use_cases/forget_pass_uc.dart';
-import 'package:bakeHouse/features/auth/forget_password/domain/use_cases/reset_pass_uc.dart';
-import 'package:bakeHouse/features/auth/forget_password/domain/use_cases/verify_forget_pass_uc.dart';
- import 'package:bakeHouse/features/auth/forget_password/presentation/widgets/otp_pop_up_widget.dart';
-import 'package:bakeHouse/generated/locale_keys.g.dart';
-import 'package:bakeHouse/injection_container.dart';
+import 'package:freshBakes/config/routes/app_routes.dart';
+import 'package:freshBakes/core/enum/alert_enum.dart';
+import 'package:freshBakes/core/services/alert_service.dart';
+import 'package:freshBakes/features/auth/forget_password/domain/use_cases/forget_pass_uc.dart';
+import 'package:freshBakes/features/auth/forget_password/domain/use_cases/reset_pass_uc.dart';
+import 'package:freshBakes/features/auth/forget_password/domain/use_cases/verify_forget_pass_uc.dart';
+ import 'package:freshBakes/features/auth/forget_password/presentation/widgets/otp_pop_up_widget.dart';
+import 'package:freshBakes/generated/locale_keys.g.dart';
+import 'package:freshBakes/injection_container.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:meta/meta.dart';
 
@@ -193,11 +193,14 @@ class ForgetPassCubit extends Cubit<ForgetPassState> {
     final newPassword = passwordController.text;
     if (newPassword != confirmPasswordController.text) {
       /// Show error alert for mismatched passwords
-      getIt<AlertService>().showAlert(
-        context: context,
-        title: LocaleKeys.error.tr(),
-        subtitle: LocaleKeys.passwordMismatch.tr(),
-        status: AlertStatus.error,
+      Fluttertoast.showToast(
+          msg:  LocaleKeys.passwordMismatch.tr(),
+          toastLength: Toast.LENGTH_LONG,
+          gravity: ToastGravity.BOTTOM,
+          timeInSecForIosWeb: 1,
+          backgroundColor: Colors.red,
+          textColor: Colors.white,
+          fontSize: 16.0
       );
       return;
     }
@@ -216,11 +219,14 @@ class ForgetPassCubit extends Cubit<ForgetPassState> {
 
        Navigator.pushNamed(context, AppRoutes.signInScreen);
     } catch (e) {
-       getIt<AlertService>().showAlert(
-        context: context,
-         title: LocaleKeys.error.tr(),
-        subtitle: e.toString(),
-        status: AlertStatus.error,
+      Fluttertoast.showToast(
+          msg: e.toString(),
+          toastLength: Toast.LENGTH_LONG,
+          gravity: ToastGravity.BOTTOM,
+          timeInSecForIosWeb: 1,
+          backgroundColor: Colors.red,
+          textColor: Colors.white,
+          fontSize: 16.0
       );
       emit(ForgetPassError(e.toString()));
     }

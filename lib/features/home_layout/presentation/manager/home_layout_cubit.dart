@@ -1,8 +1,8 @@
 import 'package:bloc/bloc.dart';
 import 'package:flutter/material.dart';
-import 'package:bakeHouse/features/cart/presentation/pages/cart_screen.dart';
-import 'package:bakeHouse/features/home/presentation/pages/home_screen.dart';
-import 'package:bakeHouse/features/profile/presentation/pages/profile_screen.dart';
+import 'package:freshBakes/features/cart/presentation/pages/cart_screen.dart';
+import 'package:freshBakes/features/home/presentation/pages/home_screen.dart';
+import 'package:freshBakes/features/profile/presentation/pages/profile_screen.dart';
 import 'package:meta/meta.dart';
 
 import '../../../my_orders/presentation/pages/my_order_screen.dart';

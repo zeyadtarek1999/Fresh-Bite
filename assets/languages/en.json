@@ -116,7 +116,7 @@
   "emptyCartTitle": "Your cart is empty",
   "emptyCartSubtitle": "Please choose your order first",
   "goToProducts": "Go to Products",
-  "minimumOrderPart1": "The total order cost is less than the minimum required order of",
+  "minimumOrderPart1": "Sorry, the order value must not be less than",
   "minimumOrderCurrency": "EGP",
   "minimumOrderTitle": "Minimum Order Requirement",
   "myOrders": "My Orders",

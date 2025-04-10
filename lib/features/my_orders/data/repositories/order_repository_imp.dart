@@ -1,7 +1,7 @@
 import 'dart:developer';
-import 'package:bakeHouse/features/my_orders/data/data_sources/order_remote_data_source.dart';
-import 'package:bakeHouse/features/my_orders/domain/entities/orders_entity.dart'; // Use entities
-import 'package:bakeHouse/features/my_orders/domain/repositories/orders_repository.dart';
+import 'package:freshBakes/features/my_orders/data/data_sources/order_remote_data_source.dart';
+import 'package:freshBakes/features/my_orders/domain/entities/orders_entity.dart'; // Use entities
+import 'package:freshBakes/features/my_orders/domain/repositories/orders_repository.dart';
 
 class MyOrdersRepositoryImpl implements MyOrdersRepository {
   final MyOrderRemoteDataSource remoteDataSource;

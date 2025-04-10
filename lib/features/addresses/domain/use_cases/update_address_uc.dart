@@ -1,6 +1,6 @@
 // update_address_use_case.dart
 
-import 'package:bakeHouse/features/addresses/domain/repositories/address_repository.dart';
+import 'package:freshBakes/features/addresses/domain/repositories/address_repository.dart';
 
 class UpdateAddressUseCase {
   final AddressRepository addressRepository;

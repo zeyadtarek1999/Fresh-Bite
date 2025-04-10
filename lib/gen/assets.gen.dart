@@ -37,6 +37,9 @@ class $AssetsIconsGen {
   SvgGenImage get addLocation =>
       const SvgGenImage('assets/icons/add_location.svg');
 
+  /// File path: assets/icons/app_icon.png
+  AssetGenImage get appIcon => const AssetGenImage('assets/icons/app_icon.png');
+
   /// File path: assets/icons/arrow_down.svg
   SvgGenImage get arrowDown => const SvgGenImage('assets/icons/arrow_down.svg');
 
@@ -64,6 +67,10 @@ class $AssetsIconsGen {
 
   /// File path: assets/icons/delivary.svg
   SvgGenImage get delivary => const SvgGenImage('assets/icons/delivary.svg');
+
+  /// File path: assets/icons/delivary_image.svg
+  SvgGenImage get delivaryImage =>
+      const SvgGenImage('assets/icons/delivary_image.svg');
 
   /// File path: assets/icons/divider_vertical.svg
   SvgGenImage get dividerVertical =>
@@ -111,10 +118,11 @@ class $AssetsIconsGen {
       const SvgGenImage('assets/icons/success_alert.svg');
 
   /// List of all assets
-  List<SvgGenImage> get values => [
+  List<dynamic> get values => [
         orders,
         ordersIcon,
         addLocation,
+        appIcon,
         arrowDown,
         arrowFront,
         backIcon,
@@ -124,6 +132,7 @@ class $AssetsIconsGen {
         close,
         delete,
         delivary,
+        delivaryImage,
         dividerVertical,
         done,
         email,
@@ -159,6 +168,9 @@ class $AssetsImagesGen {
   AssetGenImage get emptyOrder =>
       const AssetGenImage('assets/images/empty_order.png');
 
+  /// File path: assets/images/minimum.png
+  AssetGenImage get minimum => const AssetGenImage('assets/images/minimum.png');
+
   /// File path: assets/images/on_boarding.svg
   SvgGenImage get onBoarding =>
       const SvgGenImage('assets/images/on_boarding.svg');
@@ -181,6 +193,7 @@ class $AssetsImagesGen {
         delivaryMan,
         emptyCart,
         emptyOrder,
+        minimum,
         onBoarding,
         onboarding,
         profileBackGround,

@@ -1,12 +1,13 @@
 import 'package:bloc/bloc.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:bakeHouse/config/routes/app_routes.dart';
-import 'package:bakeHouse/core/enum/alert_enum.dart';
-import 'package:bakeHouse/core/validations/app_validation.dart';
-import 'package:bakeHouse/features/auth/register/domain/use_cases/register_uc.dart';
-import 'package:bakeHouse/features/home_layout/presentation/pages/home_layout.dart';
-import 'package:bakeHouse/generated/locale_keys.g.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+import 'package:freshBakes/config/routes/app_routes.dart';
+import 'package:freshBakes/core/enum/alert_enum.dart';
+import 'package:freshBakes/core/validations/app_validation.dart';
+import 'package:freshBakes/features/auth/register/domain/use_cases/register_uc.dart';
+import 'package:freshBakes/features/home_layout/presentation/pages/home_layout.dart';
+import 'package:freshBakes/generated/locale_keys.g.dart';
 import 'package:meta/meta.dart';
 
 import '../../../../../core/services/alert_service.dart';
@@ -87,17 +88,19 @@ class RegisterCubit extends Cubit<RegisterState> {
       emit(RegisterSuccess(registerResponse));
       Navigator.pushAndRemoveUntil(
         context,
-        MaterialPageRoute(builder: (context) => HomeLayout()),
+        MaterialPageRoute(builder: (context) => const HomeLayout()),
         (route) => false,
       );
     } catch (error) {
       emit(RegisterFailure(error.toString()));
-      getIt<AlertService>().showAlert(
-        context: context,
-        title:   LocaleKeys.error.tr(),
-
-        subtitle: error.toString(),
-        status: AlertStatus.error,
+      Fluttertoast.showToast(
+          msg: error.toString(),
+          toastLength: Toast.LENGTH_LONG,
+          gravity: ToastGravity.BOTTOM,
+          timeInSecForIosWeb: 1,
+          backgroundColor: Colors.red,
+          textColor: Colors.white,
+          fontSize: 16.0
       );
       checkFormValidity();
       rethrow;

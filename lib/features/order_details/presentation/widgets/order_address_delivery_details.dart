@@ -1,8 +1,8 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:bakeHouse/core/services/phone_service.dart';
+import 'package:freshBakes/core/services/phone_service.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:bakeHouse/core/utils/app_colors.dart';
+import 'package:freshBakes/core/utils/app_colors.dart';
  import '../../../../core/services/url_launcher_service.dart';
 import '../../../../gen/assets.gen.dart';
 import '../../../../generated/locale_keys.g.dart';

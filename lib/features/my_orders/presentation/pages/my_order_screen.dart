@@ -2,13 +2,13 @@ import 'dart:developer';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bakeHouse/core/utils/app_colors.dart';
-import 'package:bakeHouse/features/home_layout/presentation/manager/home_layout_cubit.dart';
-import 'package:bakeHouse/generated/locale_keys.g.dart';
-import 'package:bakeHouse/injection_container.dart';
+import 'package:freshBakes/core/utils/app_colors.dart';
+import 'package:freshBakes/features/home_layout/presentation/manager/home_layout_cubit.dart';
+import 'package:freshBakes/generated/locale_keys.g.dart';
+import 'package:freshBakes/injection_container.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:bakeHouse/gen/assets.gen.dart';
-import 'package:bakeHouse/shared_widgets/cached_network_image_widget.dart';
+import 'package:freshBakes/gen/assets.gen.dart';
+import 'package:freshBakes/shared_widgets/cached_network_image_widget.dart';
 import 'package:lazy_load_scrollview/lazy_load_scrollview.dart';
 import '../../../../shared_widgets/custom_app_bar/custom_app_bar.dart';
 import '../manager/my_orders_cubit.dart';
@@ -21,7 +21,7 @@ class MyOrdersScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => getIt<MyOrdersCubit>()..loadOrders(page: 1, limit: 10),
+      create: (_) => getIt<MyOrdersCubit>()..loadOrders( reset: true),
       child: WillPopScope(
         onWillPop: () async {
           context.read<HomeLayoutCubit>().goToHome();
@@ -36,7 +36,7 @@ class MyOrdersScreen extends StatelessWidget {
           ),
           body: BlocBuilder<MyOrdersCubit, MyOrdersState>(
             builder: (context, state) {
-              if (state is MyOrdersLoading) {
+              if (state is MyOrdersLoading || state is MyOrdersInitial) {
                 return Center(child: CircularProgressIndicator( color: AppColors.mainColor,));
               } else if (state is MyOrdersLoaded) {
                 final orders = state.orders;
@@ -55,8 +55,7 @@ class MyOrdersScreen extends StatelessWidget {
                   onEndOfPage: () {
                     if (state.pagination.nextPage != null) {
                       context.read<MyOrdersCubit>().loadOrders(
-                        page: state.pagination.nextPage!,
-                        limit: 10,
+
                       );
                     }
                   },
@@ -129,16 +128,46 @@ class MyOrdersScreen extends StatelessWidget {
                                 ),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.end,
-                                  children: [
+
+                                children: [
+                                  SizedBox(height: 8.h),
+
+                                  Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+
+                                        Row(children: [ Assets.icons.clock.svg(color: AppColors.mainTextColor,width: 20.w,height: 20.w),
+                                          SizedBox(width: 8.h),
+                                          Text(
+                                            order.time,
+                                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                                color: AppColors.mainTextColor,
+                                                fontSize: 16.sp,
+                                                fontWeight: FontWeight.w400),
+                                          ),],) ,
+
+
+                                        Text(
+                                          '  ${order.total.toStringAsFixed(2)} ${LocaleKeys.currency.tr()}',
+                                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                              color: AppColors.mainTextColor,
+                                              fontSize: 16.sp,
+                                              fontWeight: FontWeight.w400),
+                                        )
+                                      ],
+                                    ),
+                                    SizedBox(height: 12.h),
                                     ListView.builder(
                                       shrinkWrap: true,
                                       physics: NeverScrollableScrollPhysics(),
                                       itemCount: order.products.length,
                                       itemBuilder: (context, productIndex) {
                                         final product = order.products[productIndex];
+                                        final orders = order;
 
                                         return Column(
                                           children: [
+
+
                                             Padding(
                                               padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
                                               child: Row(

@@ -1,23 +1,23 @@
 import 'dart:developer';
 
-import 'package:bakeHouse/core/enum/alert_enum.dart';
-import 'package:bakeHouse/core/services/alert_service.dart';
-import 'package:bakeHouse/features/on_boarding/presentation/pages/on_boarding_screen.dart';
-import 'package:bakeHouse/generated/locale_keys.g.dart';
+import 'package:freshBakes/core/enum/alert_enum.dart';
+import 'package:freshBakes/core/services/alert_service.dart';
+import 'package:freshBakes/features/on_boarding/presentation/pages/on_boarding_screen.dart';
+import 'package:freshBakes/generated/locale_keys.g.dart';
 import 'package:bloc/bloc.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:bakeHouse/app.dart';
-import 'package:bakeHouse/core/helpers/cart_sql.dart';
-import 'package:bakeHouse/core/helpers/shared_prefrences.dart';
-import 'package:bakeHouse/core/utils/app_colors.dart';
-import 'package:bakeHouse/features/addresses/domain/use_cases/get_user_address_uc.dart';
-import 'package:bakeHouse/features/addresses/presentation/widgets/add_new_address_bottom_sheet.dart';
-import 'package:bakeHouse/features/home/domain/entities/products_entity.dart';
-import 'package:bakeHouse/features/home/domain/use_cases/get_products_uc.dart';
-import 'package:bakeHouse/features/home/presentation/widgets/time_restriction_dialog_widget.dart';
-import 'package:bakeHouse/features/on_boarding/domain/entities/setting_entity.dart';
-import 'package:bakeHouse/injection_container.dart';
+import 'package:freshBakes/app.dart';
+import 'package:freshBakes/core/helpers/cart_sql.dart';
+import 'package:freshBakes/core/helpers/shared_prefrences.dart';
+import 'package:freshBakes/core/utils/app_colors.dart';
+import 'package:freshBakes/features/addresses/domain/use_cases/get_user_address_uc.dart';
+import 'package:freshBakes/features/addresses/presentation/widgets/add_new_address_bottom_sheet.dart';
+import 'package:freshBakes/features/home/domain/entities/products_entity.dart';
+import 'package:freshBakes/features/home/domain/use_cases/get_products_uc.dart';
+import 'package:freshBakes/features/home/presentation/widgets/time_restriction_dialog_widget.dart';
+import 'package:freshBakes/features/on_boarding/domain/entities/setting_entity.dart';
+import 'package:freshBakes/injection_container.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:meta/meta.dart';
 
@@ -99,6 +99,38 @@ int badgeCount =0;
 
     emit(HomeProductUpdated()); // Emit the updated state
   }
+  void increaseQuantityById(int productId) {
+    final currentQuantity = addedToCart[productId.toString()] ?? 0;
+
+    // Increase quantity by 1
+    addedToCart[productId.toString()] = currentQuantity + 1;
+
+    // Update the cart database with the new quantity
+    cartDatabase.updateProductQuantity(productId, currentQuantity + 1);
+
+    updateCartBadgeCount();
+
+    emit(HomeProductUpdated()); // Emit the updated state
+  }
+  void decreaseQuantityById(int productId) {
+    final currentQuantity = addedToCart[productId.toString()] ?? 0;
+
+    if (currentQuantity > 1) {
+      // Decrease quantity by 1
+      addedToCart[productId.toString()] = currentQuantity - 1;
+
+      // Update the cart database with the new quantity
+      cartDatabase.updateProductQuantity(productId, currentQuantity - 1);
+
+    } else if (currentQuantity == 1) {
+      // If quantity is 1, remove the item from the cart
+      removeFromCartById(productId);
+    }
+
+    updateCartBadgeCount();
+
+    emit(HomeProductUpdated()); // Emit the updated state
+  }
 
   // Method to decrease the quantity of a product
   void decreaseQuantity(ProductEntity product) {
@@ -111,7 +143,6 @@ int badgeCount =0;
 
        cartDatabase.updateProductQuantity(product.id, currentQuantity - 1);
     } else if (currentQuantity == 1) {
-        updateCartBadgeCount();
 
       removeFromCart(product);
     }
@@ -128,6 +159,19 @@ int badgeCount =0;
 
     // Remove the product from the cart database
     cartDatabase.deleteProduct(product.id);
+    updateCartBadgeCount();
+
+    emit(HomeProductUpdated()); // Emit the updated state
+  }
+  void removeFromCartById(int product) {
+    final productId = (product.toString());
+
+    // Remove the product from the map
+    addedToCart.remove(productId);
+
+    // Remove the product from the cart database
+    cartDatabase.deleteProduct(product);
+    updateCartBadgeCount();
 
     emit(HomeProductUpdated()); // Emit the updated state
   }
@@ -190,45 +234,88 @@ int badgeCount =0;
 
   Future<bool> canPlaceOrder() async {
     try {
-      // Fetch dayStart and dayEnd from cache
-      dayStart =
-      await getIt<CacheHelper>().getData(key: AppLocalCacheKey.dayStart);
-      dayEnd = await getIt<CacheHelper>().getData(key: AppLocalCacheKey.dayEnd);
+      // 🔹 Fetch time-only strings from cache (format expected: "HH:mm")
+      final dayStartString = await getIt<CacheHelper>().getData(key: AppLocalCacheKey.dayStart);
+      final dayEndString = await getIt<CacheHelper>().getData(key: AppLocalCacheKey.dayEnd);
 
-      if (dayStart == null || dayEnd == null) {
-        log(
-            "⚠️ dayStart or dayEnd is null: dayStart=$dayStart, dayEnd=$dayEnd");
+      if (dayStartString == null || dayEndString == null) {
+        log("⚠️ Missing time values: dayStart=$dayStartString, dayEnd=$dayEndString");
         return false;
       }
 
+      // 🔹 Parse time strings to DateTime objects (just hour and minute, dummy date)
+      final dayStartParts = dayStartString.split(":");
+      final dayEndParts = dayEndString.split(":");
+
+      final timeStart = DateTime(0, 1, 1, int.parse(dayStartParts[0]), int.parse(dayStartParts[1]));
+      final timeEnd = DateTime(0, 1, 1, int.parse(dayEndParts[0]), int.parse(dayEndParts[1]));
+
       final now = DateTime.now();
-      startTime = _combineDateAndTime(now, dayStart!);
-      final endTimeRaw = _combineDateAndTime(now, dayEnd!);
+      log("🕐 Current time: $now");
 
-      endTime = endTimeRaw.isBefore(startTime)
-          ? endTimeRaw.add(Duration(days: 1))
-          : endTimeRaw;
+      // 🔹 Build today’s full start and end times
+      final todayStart = _combineDateAndTime(now, timeStart);
+      final todayEndRaw = _combineDateAndTime(now, timeEnd);
+      final todayEnd = todayEndRaw.isBefore(todayStart)
+          ? todayEndRaw.add(const Duration(days: 1))
+          : todayEndRaw;
 
-      log("🕐 now: $now");
-      log("📍 startTime: $startTime");
-      log("📍 endTime: $endTime");
+      log("📍 Today startTime: $todayStart");
+      log("📍 Today endTime: $todayEnd");
 
-      final allowed = now.isAfter(startTime) && now.isBefore(endTime);
-      log("✅ isOrderAllowed: $allowed");
-      return allowed;
+      // 🔍 Check current time in today’s window
+      if (now.isAfter(todayStart) && now.isBefore(todayEnd)) {
+        final timeLeft = todayEnd.difference(now);
+        log("✅ Order allowed in today's window. ⏳ Time left: ${timeLeft.inMinutes} minutes");
+        return true;
+      }
+
+      // 🔁 Check yesterday’s window if current time is before today’s start
+      if (now.isBefore(todayStart)) {
+        log("🔁 Checking yesterday's window...");
+
+        final yesterday = now.subtract(const Duration(days: 1));
+        final yesterdayStart = _combineDateAndTime(yesterday, timeStart);
+        final yesterdayEndRaw = _combineDateAndTime(yesterday, timeEnd);
+        final yesterdayEnd = yesterdayEndRaw.isBefore(yesterdayStart)
+            ? yesterdayEndRaw.add(const Duration(days: 1))
+            : yesterdayEndRaw;
+
+        log("📍 Yesterday startTime: $yesterdayStart");
+        log("📍 Yesterday endTime: $yesterdayEnd");
+
+        if (now.isAfter(yesterdayStart) && now.isBefore(yesterdayEnd)) {
+          final timeLeft = yesterdayEnd.difference(now);
+          log("✅ Order allowed in yesterday's window. ⏳ Time left: ${timeLeft.inMinutes} minutes");
+          return true;
+        }
+
+        log("❌ Not in yesterday's window.");
+      } else {
+        log("❌ Current time is after today's endTime.");
+      }
+
+      log("🔒 Order not allowed at this time.");
+      return false;
+
     } catch (e) {
-      log("❌ Error checking order time: $e");
+      log("❌ Exception while checking order time: $e");
       return false;
     }
   }
 
-  // Helper function to combine date and time
-  DateTime _combineDateAndTime(DateTime date, String timeString) {
-    final timeParts = timeString.split(':');
-    final hours = int.parse(timeParts[0]);
-    final minutes = int.parse(timeParts[1]);
-    return DateTime(date.year, date.month, date.day, hours, minutes);
+  /// Combines a specific date with the hour and minute from [timeOnly]
+  DateTime _combineDateAndTime(DateTime baseDate, DateTime timeOnly) {
+    return DateTime(
+      baseDate.year,
+      baseDate.month,
+      baseDate.day,
+      timeOnly.hour,
+      timeOnly.minute,
+    );
   }
+
+
 
 
   void showTimeRestrictionDialog(BuildContext context) {
@@ -295,7 +382,7 @@ int badgeCount =0;
         emit(HomeLoaded([]));
 
         // Check if orders can be placed based on the fetched settings
-        // await checkOrderTime();
+        await checkOrderTime();
       } else {
         // Log and emit error state if settings are null
         log('[OnBoarding] Settings data is null');

@@ -1,4 +1,4 @@
-import 'package:bakeHouse/features/addresses/domain/entities/add_address_entity.dart';
+import 'package:freshBakes/features/addresses/domain/entities/add_address_entity.dart';
 
 class AddAddressModel extends AddAddressEntity {
   AddAddressModel({

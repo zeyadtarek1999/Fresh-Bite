@@ -1,8 +1,8 @@
 import 'dart:developer';
-import 'package:bakeHouse/core/api/api_consumer.dart';
-import 'package:bakeHouse/core/api/end_points.dart';
-import 'package:bakeHouse/features/my_orders/data/models/orders_model.dart';
-import 'package:bakeHouse/features/my_orders/domain/entities/orders_entity.dart';
+import 'package:freshBakes/core/api/api_consumer.dart';
+import 'package:freshBakes/core/api/end_points.dart';
+import 'package:freshBakes/features/my_orders/data/models/orders_model.dart';
+import 'package:freshBakes/features/my_orders/domain/entities/orders_entity.dart';
 
 abstract class MyOrderRemoteDataSource {
   Future<OrdersWithPaginationModel> fetchOrders(int page, int limit);

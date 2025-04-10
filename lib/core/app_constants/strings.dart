@@ -1,3 +1,3 @@
 class AppStrings {
-  static const String appName = 'bakeHouse';
+  static const String appName = 'Fresh Bite';
 }

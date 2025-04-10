@@ -1,5 +1,5 @@
-import 'package:bakeHouse/features/profile/domain/repositories/profile_repository.dart';
-import 'package:bakeHouse/features/profile/domain/entities/terms_entity.dart';
+import 'package:freshBakes/features/profile/domain/repositories/profile_repository.dart';
+import 'package:freshBakes/features/profile/domain/entities/terms_entity.dart';
 
 class GetTermsAndConditionsUseCase {
   final ProfileRepository repository;

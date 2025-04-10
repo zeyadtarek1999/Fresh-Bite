@@ -1,15 +1,15 @@
-import 'package:bakeHouse/injection_container.dart';
+import 'package:freshBakes/injection_container.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bakeHouse/gen/assets.gen.dart';
-import 'package:bakeHouse/generated/locale_keys.g.dart';
-import 'package:bakeHouse/shared_widgets/buttons/custom_elevator_button_with_icon.dart';
-import 'package:bakeHouse/shared_widgets/cached_network_image_widget.dart';
+import 'package:freshBakes/gen/assets.gen.dart';
+import 'package:freshBakes/generated/locale_keys.g.dart';
+import 'package:freshBakes/shared_widgets/buttons/custom_elevator_button_with_icon.dart';
+import 'package:freshBakes/shared_widgets/cached_network_image_widget.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:bakeHouse/core/utils/app_colors.dart';
-import 'package:bakeHouse/features/home/presentation/manager/home_cubit.dart';
-import 'package:bakeHouse/features/home/domain/entities/products_entity.dart';
+import 'package:freshBakes/core/utils/app_colors.dart';
+import 'package:freshBakes/features/home/presentation/manager/home_cubit.dart';
+import 'package:freshBakes/features/home/domain/entities/products_entity.dart';
 
 class ProductCard extends StatelessWidget {
   final ProductEntity product;
@@ -39,70 +39,70 @@ class ProductCard extends StatelessWidget {
           ],
         ),
         padding: EdgeInsets.all(12.w),
-        child: SingleChildScrollView(  // Wrap the content in SingleChildScrollView
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: <Widget>[
-              /// Product Image
-              Center(
-                child: CachedNetworkImageWidget(
-                  url: product.image,
-                  height: 80.h,
-                  width: 80.w,
-                  radius: 10.r,
-                ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: <Widget>[
+            /// Product Image
+            Center(
+              child: CachedNetworkImageWidget(
+                url: product.image,
+                height: 100.h,
+                width: 200.w,
+                radius: 10.r,
               ),
-              SizedBox(height: 12.h),
+            ),
+            SizedBox(height: 12.h),
 
-              /// Rating Row
-              Row(
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: <Widget>[
-                  Icon(Icons.star, color: Colors.amber, size: 16.w),
-                  SizedBox(width: 4.w),
-                  Text(
-                    '5.0',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      fontSize: 12.sp,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: 8.h),
-
-              /// Product Name
-              Align(
-                alignment: Alignment.centerRight,
-                child: Text(
-                  product.name,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    fontSize: 14.sp,
-                    fontWeight: FontWeight.bold,
-                  ),
-                  textAlign: TextAlign.right,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              SizedBox(height: 6.h),
-
-              /// Product Price
-              Align(
-                alignment: Alignment.centerRight,
-                child: Text(
-                  '${product.price} ${LocaleKeys.currency.tr()}',
+            /// Rating Row
+            Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: <Widget>[
+                Icon(Icons.star, color: Colors.amber, size: 16.w),
+                SizedBox(width: 4.w),
+                Text(
+                  '5.0',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     fontSize: 12.sp,
-                    color: Colors.grey,
+                    fontWeight: FontWeight.bold,
                   ),
-                  textAlign: TextAlign.right,
                 ),
-              ),
-              SizedBox(height: 12.h),
+              ],
+            ),
+            SizedBox(height: 8.h),
 
-              /// Add to Cart Button / Quantity Controls
-              quantityInCart > 0
+            /// Product Name
+            Align(
+              alignment: Alignment.centerRight,
+              child: Text(
+                product.name,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  fontSize: 14.sp,
+                  fontWeight: FontWeight.bold,
+                ),
+                textAlign: TextAlign.right,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            SizedBox(height: 6.h),
+
+            /// Product Price
+            Align(
+              alignment: Alignment.centerRight,
+              child: Text(
+                '${product.price} ${LocaleKeys.currency.tr()}',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  fontSize: 12.sp,
+                  color: Colors.grey,
+                ),
+                textAlign: TextAlign.right,
+              ),
+            ),
+            SizedBox(height: 12.h),
+
+            /// Add to Cart Button / Quantity Controls
+            Flexible(
+              child: quantityInCart > 0
                   ? Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: <Widget>[
@@ -156,8 +156,8 @@ class ProductCard extends StatelessWidget {
                   ),
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       );
     });

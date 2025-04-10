@@ -1,6 +1,6 @@
 import 'package:bloc/bloc.dart';
-import 'package:bakeHouse/features/my_orders/domain/use_cases/fetch_my_order_uc.dart';
-import 'package:bakeHouse/features/my_orders/domain/entities/orders_entity.dart';
+import 'package:freshBakes/features/my_orders/domain/use_cases/fetch_my_order_uc.dart';
+import 'package:freshBakes/features/my_orders/domain/entities/orders_entity.dart';
 import 'package:meta/meta.dart';
 
 part 'my_orders_state.dart';
@@ -10,41 +10,43 @@ class MyOrdersCubit extends Cubit<MyOrdersState> {
 
  /// Pagination state
   int? nextPage = 1;
+  List <OrderEntity> ordersList = [];
 
   MyOrdersCubit({required this.fetchOrdersUseCase}) : super(MyOrdersInitial());
 
-  void loadOrders({required int page, required int limit, bool reset = false}) async {
-    try {
-      emit(MyOrdersLoading());
 
+
+  Future<void> loadOrders({bool reset = false}) async {
+    try {
       if (reset) {
+        print('Resetting orders...');
         nextPage = 1;
-       /// Clear the previous orders if the pagination is reset
-        emit(MyOrdersInitial());
+        ordersList.clear();
+        emit(MyOrdersLoading());
       }
 
       if (nextPage != null) {
-       /// Fetch the orders with pagination
-        final ordersWithPagination = await fetchOrdersUseCase.execute(page: nextPage!, limit: limit);
+        print('Fetching orders for page $nextPage...');
+        final OrdersWithPaginationEntity response =
+        await fetchOrdersUseCase.execute(page: nextPage!, limit: 10);
+        ordersList.addAll(response.orders);
+        nextPage = response.pagination.nextPage;
 
-       /// Check if the nextPage is null (meaning there's no more data to fetch)
-        nextPage = ordersWithPagination.pagination.nextPage;
-
-       /// Fetch orders and emit the state with the loaded orders and pagination data
         emit(MyOrdersLoaded(
-          orders: ordersWithPagination.orders,
-          pagination: ordersWithPagination.pagination,
+          orders:ordersList,
+          pagination: response.pagination,
         ));
+        print('Orders loaded successfully for page $nextPage');
       } else {
-       /// No more data, return an empty list
         emit(MyOrdersLoaded(
           orders: [],
           pagination: PaginationEntity(currentPage: 1, totalPages: 1),
         ));
+        print('No more data to fetch');
       }
     } catch (e) {
-     /// In case of error, emit an error state
       emit(MyOrdersError(error: e.toString()));
+      print('Error loading orders: $e');
     }
   }
 }

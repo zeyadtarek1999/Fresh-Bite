@@ -117,7 +117,7 @@
   "emptyCartTitle": "عربة التسوق فارغة",
   "emptyCartSubtitle": "قم بإختيار طلبك أولاً",
   "goToProducts": "الذهاب للمنتجات",
-  "minimumOrderPart1": "إجمالي قيمة الطلب أقل من الحد الأدنى المطلوب وهو",
+  "minimumOrderPart1": "عفواً يجب ألا تقل قيمة الطلب عن",
   "minimumOrderCurrency": "ج.م",
   "minimumOrderTitle": "الحد الأدنى للطلب",
   "myOrders": "طلباتي",

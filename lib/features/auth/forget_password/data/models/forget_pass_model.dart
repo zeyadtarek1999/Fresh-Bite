@@ -1,6 +1,6 @@
 // forget_pass_model.dart
 import 'dart:convert';
-import 'package:bakeHouse/features/auth/forget_password/domain/entities/forget_pass_entity.dart';
+import 'package:freshBakes/features/auth/forget_password/domain/entities/forget_pass_entity.dart';
 
 class ForgetPasswordModel extends ForgetPasswordEntity {
   ForgetPasswordModel({

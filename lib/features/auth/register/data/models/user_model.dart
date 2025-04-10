@@ -1,4 +1,4 @@
-import 'package:bakeHouse/features/auth/register/domain/entities/user_entity.dart';
+import 'package:freshBakes/features/auth/register/domain/entities/user_entity.dart';
 
 class UserModel extends UserEntity {
   UserModel({

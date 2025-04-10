@@ -1,22 +1,21 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bakeHouse/config/routes/app_routes.dart';
-import 'package:bakeHouse/core/utils/app_colors.dart';
-import 'package:bakeHouse/core/validations/app_validation.dart';
-import 'package:bakeHouse/features/auth/register/presentation/manager/register_cubit.dart';
-import 'package:bakeHouse/generated/locale_keys.g.dart';
-import 'package:bakeHouse/injection_container.dart';
-import 'package:bakeHouse/shared_widgets/buttons/elevated_btn_widget.dart';
-import 'package:bakeHouse/shared_widgets/custom_text_form_field.dart';
+import 'package:freshBakes/config/routes/app_routes.dart';
+import 'package:freshBakes/core/utils/app_colors.dart';
+import 'package:freshBakes/core/validations/app_validation.dart';
+import 'package:freshBakes/features/auth/register/presentation/manager/register_cubit.dart';
+import 'package:freshBakes/generated/locale_keys.g.dart';
+import 'package:freshBakes/injection_container.dart';
+import 'package:freshBakes/shared_widgets/buttons/elevated_btn_widget.dart';
+import 'package:freshBakes/shared_widgets/custom_text_form_field.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:easy_localization/easy_localization.dart';
 
 class RegisterScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (BuildContext context) => getIt<RegisterCubit>(),
+    return GestureDetector(onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
         appBar: AppBar(
           surfaceTintColor: Colors.transparent,
@@ -215,6 +214,7 @@ class RegisterScreen extends StatelessWidget {
                                 cubit.checkFormValidity();
                                 return;
                               } else {
+                                FocusScope.of(context).unfocus();
                                 cubit.registerUser(context);
                               }
                             }

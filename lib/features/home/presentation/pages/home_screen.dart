@@ -1,18 +1,18 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bakeHouse/core/utils/app_colors.dart';
-import 'package:bakeHouse/features/home/domain/entities/products_entity.dart';
-import 'package:bakeHouse/features/home/presentation/manager/home_cubit.dart';
-import 'package:bakeHouse/features/home/presentation/widgets/banner_widget.dart';
-import 'package:bakeHouse/features/home/presentation/widgets/category_title_widget.dart';
-import 'package:bakeHouse/features/home/presentation/widgets/location_header_widget.dart';
-import 'package:bakeHouse/features/home/presentation/widgets/product_grid_widget.dart';
-import 'package:bakeHouse/features/home/presentation/widgets/product_skeletonizer_widget.dart';
-import 'package:bakeHouse/features/home/presentation/widgets/skeleton_setting_text.dart';
-import 'package:bakeHouse/generated/locale_keys.g.dart';
+import 'package:freshBakes/core/utils/app_colors.dart';
+import 'package:freshBakes/features/home/domain/entities/products_entity.dart';
+import 'package:freshBakes/features/home/presentation/manager/home_cubit.dart';
+import 'package:freshBakes/features/home/presentation/widgets/banner_widget.dart';
+import 'package:freshBakes/features/home/presentation/widgets/category_title_widget.dart';
+import 'package:freshBakes/features/home/presentation/widgets/location_header_widget.dart';
+import 'package:freshBakes/features/home/presentation/widgets/product_grid_widget.dart';
+import 'package:freshBakes/features/home/presentation/widgets/product_skeletonizer_widget.dart';
+import 'package:freshBakes/features/home/presentation/widgets/skeleton_setting_text.dart';
+import 'package:freshBakes/generated/locale_keys.g.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:bakeHouse/injection_container.dart';
+import 'package:freshBakes/injection_container.dart';
 
 class HomeScreen extends StatefulWidget {
   @override
@@ -52,7 +52,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     SizedBox(height: 15.h),
 
                     if (state is HomeLoading || getIt<HomeCubit>().settingsEntity == null)
-                      SkeletonSettingText()
+                      const SkeletonSettingText()
                     else
                       Text(
                         EasyLocalization.of(context)!.locale.languageCode == 'ar'
@@ -71,7 +71,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          ProductSkeleton(),
+                          const ProductSkeleton(),
                           SizedBox(height: 10.h),
                         ],
                       )
@@ -115,11 +115,9 @@ class _HomeScreenState extends State<HomeScreen> {
             ? products[categoryIndex].products.where((product) => product.isVisible == 1).toList()
             : [];
 
-        // If no products are available or all products are invisible, hide this section
-        if (visibleProducts.isEmpty) return SizedBox.shrink();
+         if (visibleProducts.isEmpty) return const SizedBox.shrink();
 
-        // Show the category title and the product grid if visible products exist
-        return Column(
+         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             CategoryTitle(title: categoryTitle),

@@ -1,9 +1,9 @@
-import 'package:bakeHouse/features/addresses/domain/entities/add_address_entity.dart';
-import 'package:bakeHouse/features/addresses/domain/entities/area_entity.dart';
-import 'package:bakeHouse/features/addresses/domain/entities/streat_address_entity.dart';
-import 'package:bakeHouse/features/addresses/domain/entities/user_address_entity.dart';
+import 'package:freshBakes/features/addresses/domain/entities/add_address_entity.dart';
+import 'package:freshBakes/features/addresses/domain/entities/area_entity.dart';
+import 'package:freshBakes/features/addresses/domain/entities/streat_address_entity.dart';
+import 'package:freshBakes/features/addresses/domain/entities/user_address_entity.dart';
 
-import 'package:bakeHouse/features/addresses/domain/entities/city_entity.dart';
+import 'package:freshBakes/features/addresses/domain/entities/city_entity.dart';
 
 abstract class AddressRepository {
   Future<List<UserAddressEntity>> getUserAddresses();

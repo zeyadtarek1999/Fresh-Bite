@@ -1,5 +1,5 @@
-import 'package:bakeHouse/features/auth/sign_in/domain/entities/login_entity.dart';
-import 'package:bakeHouse/features/auth/sign_in/domain/repositories/login_repository.dart';
+import 'package:freshBakes/features/auth/sign_in/domain/entities/login_entity.dart';
+import 'package:freshBakes/features/auth/sign_in/domain/repositories/login_repository.dart';
 
 class LoginParams {
   final String email;

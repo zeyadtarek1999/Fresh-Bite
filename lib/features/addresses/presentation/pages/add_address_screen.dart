@@ -1,12 +1,12 @@
 import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bakeHouse/config/routes/app_routes.dart';
-import 'package:bakeHouse/core/enum/alert_enum.dart';
-import 'package:bakeHouse/features/addresses/presentation/manager/addresses_cubit.dart';
-import 'package:bakeHouse/gen/assets.gen.dart';
-import 'package:bakeHouse/generated/locale_keys.g.dart';
-import 'package:bakeHouse/shared_widgets/custom_drop_down/custom_drop_down_button.dart';
+import 'package:freshBakes/config/routes/app_routes.dart';
+import 'package:freshBakes/core/enum/alert_enum.dart';
+import 'package:freshBakes/features/addresses/presentation/manager/addresses_cubit.dart';
+import 'package:freshBakes/gen/assets.gen.dart';
+import 'package:freshBakes/generated/locale_keys.g.dart';
+import 'package:freshBakes/shared_widgets/custom_drop_down/custom_drop_down_button.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:easy_localization/easy_localization.dart';
 import '../../../../core/utils/app_colors.dart';
@@ -37,6 +37,8 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
   void initState() {
     getIt<AddressesCubit>().fetchCities();
     getIt<AddressesCubit>().loadAddresses();
+    getIt<AddressesCubit>().resetFields();
+
     super.initState();
   }
 

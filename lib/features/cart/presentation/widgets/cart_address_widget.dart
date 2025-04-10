@@ -1,10 +1,10 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:bakeHouse/config/routes/app_routes.dart';
-import 'package:bakeHouse/gen/assets.gen.dart';
-import 'package:bakeHouse/generated/locale_keys.g.dart';
+import 'package:freshBakes/config/routes/app_routes.dart';
+import 'package:freshBakes/gen/assets.gen.dart';
+import 'package:freshBakes/generated/locale_keys.g.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:bakeHouse/core/utils/app_colors.dart';
+import 'package:freshBakes/core/utils/app_colors.dart';
 
 class AddressWidget extends StatelessWidget {
   final String name;
@@ -58,7 +58,6 @@ class AddressWidget extends StatelessWidget {
               Text(phone, style: Theme.of(context).textTheme.bodyMedium),
             ],
           ),
-          SizedBox(height: 12.h),
 
           /// Address
           Row(

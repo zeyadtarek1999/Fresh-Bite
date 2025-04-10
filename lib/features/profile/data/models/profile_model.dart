@@ -1,4 +1,4 @@
-import 'package:bakeHouse/features/profile/domain/entities/profile_entity.dart';
+import 'package:freshBakes/features/profile/domain/entities/profile_entity.dart';
 
 class ProfileModel extends ProfileEntity {
   ProfileModel({

@@ -1,5 +1,5 @@
 
-import 'package:bakeHouse/features/addresses/domain/entities/streat_address_entity.dart';
+import 'package:freshBakes/features/addresses/domain/entities/streat_address_entity.dart';
 
 class StreetAddressModel extends StreetAddressEntity {
   StreetAddressModel({

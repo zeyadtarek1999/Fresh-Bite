@@ -3,10 +3,10 @@ import 'dart:developer';
 import  'package:bloc/bloc.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:bakeHouse/core/app_constants/local_cache_keys.dart';
-import 'package:bakeHouse/core/helpers/shared_prefrences.dart';
+import 'package:freshBakes/core/app_constants/local_cache_keys.dart';
+import 'package:freshBakes/core/helpers/shared_prefrences.dart';
 
-import 'package:bakeHouse/injection_container.dart';
+import 'package:freshBakes/injection_container.dart';
 import 'package:meta/meta.dart';
 
 import '../../../home_layout/presentation/pages/home_layout.dart';

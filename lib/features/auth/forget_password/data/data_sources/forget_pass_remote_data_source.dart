@@ -1,7 +1,7 @@
 import 'dart:developer';
-import 'package:bakeHouse/core/api/api_consumer.dart';
-import 'package:bakeHouse/core/api/end_points.dart';
-import 'package:bakeHouse/features/auth/forget_password/data/models/forget_pass_model.dart';
+import 'package:freshBakes/core/api/api_consumer.dart';
+import 'package:freshBakes/core/api/end_points.dart';
+import 'package:freshBakes/features/auth/forget_password/data/models/forget_pass_model.dart';
 
 abstract class ForgetPasswordRemoteDataSource {
   Future<ForgetPasswordModel> forgetPassword(String email);

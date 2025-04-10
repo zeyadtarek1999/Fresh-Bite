@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:bakeHouse/core/utils/app_colors.dart';
+import 'package:freshBakes/core/utils/app_colors.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:bakeHouse/generated/locale_keys.g.dart';
+import 'package:freshBakes/gen/assets.gen.dart';
+import 'package:freshBakes/generated/locale_keys.g.dart';
 
 class CustomMinimumOrderDialog extends StatelessWidget {
   final String minimumOrder;
@@ -23,7 +24,9 @@ class CustomMinimumOrderDialog extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            /// Title
+            Assets.images.minimum.image(height: 110.h,width: 110.w),
+SizedBox(height: 15.h,)
+,            /// Title
             Center(
               child: Text(
                 LocaleKeys.minimumOrderTitle.tr(),
@@ -38,7 +41,7 @@ class CustomMinimumOrderDialog extends StatelessWidget {
 
             /// Content message (split into parts)
             Text(
-              '${LocaleKeys.minimumOrderPart1.tr()} $minimumOrder ${LocaleKeys.minimumOrderCurrency.tr()}. ${LocaleKeys.minimumOrderPart2.tr()}',
+              '${LocaleKeys.minimumOrderPart1.tr()} $minimumOrder ',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: AppColors.mainTextColor,

@@ -1,9 +1,9 @@
 import 'package:dartz/dartz.dart';
-import 'package:bakeHouse/core/error/failures.dart';
-import 'package:bakeHouse/core/network/netwok_info.dart';
-import 'package:bakeHouse/features/first_feature/data/data_sources/first_feature_remote_data_source.dart';
-import 'package:bakeHouse/features/first_feature/domain/entities/cat_fact_entity.dart';
-import 'package:bakeHouse/features/first_feature/domain/repositories/first_feature_repo.dart';
+import 'package:freshBakes/core/error/failures.dart';
+import 'package:freshBakes/core/network/netwok_info.dart';
+import 'package:freshBakes/features/first_feature/data/data_sources/first_feature_remote_data_source.dart';
+import 'package:freshBakes/features/first_feature/domain/entities/cat_fact_entity.dart';
+import 'package:freshBakes/features/first_feature/domain/repositories/first_feature_repo.dart';
 
 class FirstFeatureRepositoryImpl implements FirstFeatureRepository {
   final NetworkInfo networkInfo;

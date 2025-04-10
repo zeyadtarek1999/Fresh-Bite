@@ -1,11 +1,11 @@
 import 'dart:developer';
-import 'package:bakeHouse/features/addresses/data/data_sources/address_remote_data_source.dart';
-import 'package:bakeHouse/features/addresses/domain/entities/streat_address_entity.dart';
-import 'package:bakeHouse/features/addresses/domain/entities/user_address_entity.dart';
-import 'package:bakeHouse/features/addresses/domain/entities/city_entity.dart';
-import 'package:bakeHouse/features/addresses/domain/entities/area_entity.dart';
- import 'package:bakeHouse/features/addresses/domain/entities/add_address_entity.dart';
-import 'package:bakeHouse/features/addresses/domain/repositories/address_repository.dart';
+import 'package:freshBakes/features/addresses/data/data_sources/address_remote_data_source.dart';
+import 'package:freshBakes/features/addresses/domain/entities/streat_address_entity.dart';
+import 'package:freshBakes/features/addresses/domain/entities/user_address_entity.dart';
+import 'package:freshBakes/features/addresses/domain/entities/city_entity.dart';
+import 'package:freshBakes/features/addresses/domain/entities/area_entity.dart';
+ import 'package:freshBakes/features/addresses/domain/entities/add_address_entity.dart';
+import 'package:freshBakes/features/addresses/domain/repositories/address_repository.dart';
 
 class AddressRepositoryImpl implements AddressRepository {
   final AddressRemoteDataSource remoteDataSource;

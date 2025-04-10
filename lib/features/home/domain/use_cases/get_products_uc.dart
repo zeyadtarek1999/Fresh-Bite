@@ -1,5 +1,5 @@
-import 'package:bakeHouse/features/home/domain/entities/products_entity.dart';
-import 'package:bakeHouse/features/home/domain/repositories/product_repository.dart';
+import 'package:freshBakes/features/home/domain/entities/products_entity.dart';
+import 'package:freshBakes/features/home/domain/repositories/product_repository.dart';
 
 class GetProductsUseCase {
   final ProductsRepository repository;

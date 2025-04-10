@@ -1,6 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
-import 'package:bakeHouse/features/home/domain/entities/products_entity.dart';
+import 'package:freshBakes/features/home/domain/entities/products_entity.dart';
 
 class CartDatabaseService {
   static final CartDatabaseService _instance = CartDatabaseService._internal();

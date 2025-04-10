@@ -1,11 +1,11 @@
 import 'dart:developer';
-import 'package:bakeHouse/core/api/api_consumer.dart';
-import 'package:bakeHouse/core/api/end_points.dart';
-import 'package:bakeHouse/features/addresses/data/models/add_address_model.dart';
-import 'package:bakeHouse/features/addresses/data/models/area_model.dart';
-import 'package:bakeHouse/features/addresses/data/models/streat_address_model.dart';
-import 'package:bakeHouse/features/addresses/data/models/user_address_model.dart';
-import 'package:bakeHouse/features/addresses/data/models/city_model.dart';
+import 'package:freshBakes/core/api/api_consumer.dart';
+import 'package:freshBakes/core/api/end_points.dart';
+import 'package:freshBakes/features/addresses/data/models/add_address_model.dart';
+import 'package:freshBakes/features/addresses/data/models/area_model.dart';
+import 'package:freshBakes/features/addresses/data/models/streat_address_model.dart';
+import 'package:freshBakes/features/addresses/data/models/user_address_model.dart';
+import 'package:freshBakes/features/addresses/data/models/city_model.dart';
 
 abstract class AddressRemoteDataSource {
   Future<List<UserAddressModel>> getUserAddresses();
