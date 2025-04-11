@@ -175,6 +175,12 @@ int badgeCount =0;
 
     emit(HomeProductUpdated()); // Emit the updated state
   }
+  void clearCart() {
+    addedToCart.clear(); // Clear the map to remove all items
+    cartDatabase.clearCart(); // Assuming this method clears the cart database
+    updateCartBadgeCount();
+    emit(HomeProductUpdated()); // Emit the updated state
+  }
 
   // Existing method to toggle product in the cart
   Future<void> toggleAddToCart(ProductEntity product, BuildContext context) async {
@@ -207,17 +213,12 @@ int badgeCount =0;
   Future<void> updateCartBadgeCount() async {
     final cartProducts = await cartDatabase.getAllCartProducts();
 
-    // Sum up the quantity of each product in the cart
-    int totalQuantity = 0;
-    for (var product in cartProducts) {
-      totalQuantity += product.quantity;
-    }
+    // Count unique products in the cart
+    int uniqueProductCount = cartProducts.length;
 
-    badgeCount = totalQuantity; // Update badge count to reflect the total quantity
+    badgeCount = uniqueProductCount; // Update badge count to reflect the number of unique products
     emit(HomeProductUpdated()); // Emit updated state to rebuild UI
   }
-
-
 
 
 

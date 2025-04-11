@@ -163,6 +163,8 @@ class CartDatabaseService {
     return maps.isNotEmpty;
   }
 
+
+
   Future<int> getCartProductCount() async {
     final db = await database;
     final List<Map<String, dynamic>> maps = await db.query('cart');

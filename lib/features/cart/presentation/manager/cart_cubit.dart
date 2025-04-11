@@ -139,7 +139,7 @@ class CartCubit extends Cubit<CartState> {
 
       String? minimumOrder = await getIt<CacheHelper>().getData(key: AppLocalCacheKey.minimumOrder);
 
-      if (minimumOrder != null && totalCost < double.parse(minimumOrder)) {
+      if (minimumOrder != null && productCost < double.parse(minimumOrder)) {
         emit(CartError('Minimum order requirement not met'));
         showDialog(
           context: context,
@@ -162,6 +162,7 @@ class CartCubit extends Cubit<CartState> {
       // Clear cart after successful order
       await _cartDb.clearCart();
       _cartItems.clear();
+      getIt<HomeCubit>().clearCart( );
 
       Navigator.pushNamed(context, AppRoutes.orderDetailsScreen);
       emit(CartOrderSuccess(order));
