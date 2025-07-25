@@ -97,7 +97,7 @@ int badgeCount =0;
     cartDatabase.updateProductQuantity(product.id, currentQuantity + 1);
       updateCartBadgeCount();
 
-    emit(HomeProductUpdated()); // Emit the updated state
+    emit(HomeProductUpdated()); 
   }
   void increaseQuantityById(int productId) {
     final currentQuantity = addedToCart[productId.toString()] ?? 0;
@@ -110,7 +110,7 @@ int badgeCount =0;
 
     updateCartBadgeCount();
 
-    emit(HomeProductUpdated()); // Emit the updated state
+    emit(HomeProductUpdated()); 
   }
   void decreaseQuantityById(int productId) {
     final currentQuantity = addedToCart[productId.toString()] ?? 0;
@@ -129,7 +129,7 @@ int badgeCount =0;
 
     updateCartBadgeCount();
 
-    emit(HomeProductUpdated()); // Emit the updated state
+    emit(HomeProductUpdated()); 
   }
 
   // Method to decrease the quantity of a product
@@ -147,7 +147,7 @@ int badgeCount =0;
       removeFromCart(product);
     }
 
-    emit(HomeProductUpdated()); // Emit the updated state
+    emit(HomeProductUpdated()); 
   }
 
   // Method to remove a product from the cart
@@ -161,7 +161,7 @@ int badgeCount =0;
     cartDatabase.deleteProduct(product.id);
     updateCartBadgeCount();
 
-    emit(HomeProductUpdated()); // Emit the updated state
+    emit(HomeProductUpdated()); 
   }
   void removeFromCartById(int product) {
     final productId = (product.toString());
@@ -173,13 +173,13 @@ int badgeCount =0;
     cartDatabase.deleteProduct(product);
     updateCartBadgeCount();
 
-    emit(HomeProductUpdated()); // Emit the updated state
+    emit(HomeProductUpdated()); 
   }
   void clearCart() {
     addedToCart.clear(); // Clear the map to remove all items
     cartDatabase.clearCart(); // Assuming this method clears the cart database
     updateCartBadgeCount();
-    emit(HomeProductUpdated()); // Emit the updated state
+    emit(HomeProductUpdated()); 
   }
 
   // Existing method to toggle product in the cart
@@ -219,6 +219,7 @@ int badgeCount =0;
     badgeCount = uniqueProductCount; // Update badge count to reflect the number of unique products
     emit(HomeProductUpdated()); // Emit updated state to rebuild UI
   }
+
 
 
 

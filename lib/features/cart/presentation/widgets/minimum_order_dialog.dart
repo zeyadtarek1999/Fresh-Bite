@@ -41,7 +41,7 @@ SizedBox(height: 15.h,)
 
             /// Content message (split into parts)
             Text(
-              '${LocaleKeys.minimumOrderPart1.tr()} $minimumOrder ',
+              '${LocaleKeys.minimumOrderPart1.tr()} $minimumOrder ${LocaleKeys.currency.tr()}',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: AppColors.mainTextColor,

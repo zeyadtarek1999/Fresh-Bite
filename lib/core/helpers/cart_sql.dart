@@ -142,8 +142,8 @@ class CartDatabaseService {
         price: maps[i]['price'],
         salePrice: maps[i]['salePrice'],
         createdAt: maps[i]['createdAt'],
-        categories: [], // Handle categories separately if needed
-        quantity: maps[i]['quantity'] as int, // <-- Cast to int for quantity
+        categories: [],
+        quantity: maps[i]['quantity'] as int,
       );
     });
   }
@@ -168,6 +168,6 @@ class CartDatabaseService {
   Future<int> getCartProductCount() async {
     final db = await database;
     final List<Map<String, dynamic>> maps = await db.query('cart');
-    return maps.length; // Return the number of products in the cart
+    return maps.length;
   }
 }

@@ -212,7 +212,7 @@ class MyOrdersScreen extends StatelessWidget {
                                                     ),
                                                   ),
                                                   Text(
-                                                    '${product.price} ج.م',
+                                                    '${product.price} ${LocaleKeys.currency.tr()}',
                                                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                                                       color: AppColors.mainTextColor,
                                                       fontWeight: FontWeight.w300,

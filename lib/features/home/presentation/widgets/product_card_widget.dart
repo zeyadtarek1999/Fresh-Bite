@@ -72,7 +72,8 @@ class ProductCard extends StatelessWidget {
 
             /// Product Name
             Align(
-              alignment: Alignment.centerRight,
+              alignment:  EasyLocalization.of(context)!.locale.languageCode == 'ar'
+                  ? Alignment.centerRight :Alignment.centerLeft ,
               child: Text(
                 product.name,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -88,7 +89,8 @@ class ProductCard extends StatelessWidget {
 
             /// Product Price
             Align(
-              alignment: Alignment.centerRight,
+              alignment:  EasyLocalization.of(context)!.locale.languageCode == 'ar'
+                  ? Alignment.centerRight :Alignment.centerLeft ,
               child: Text(
                 '${product.price} ${LocaleKeys.currency.tr()}',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(

@@ -3,6 +3,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freshBakes/core/utils/app_colors.dart';
+import 'package:freshBakes/gen/assets.gen.dart';
 import 'package:freshBakes/generated/locale_keys.g.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:freshBakes/features/addresses/presentation/manager/addresses_cubit.dart';
@@ -51,7 +52,52 @@ class _EditAddressMapScreenState extends State<EditAddressMapScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CustomAppBar(title: LocaleKeys.selectDeliveryLocation.tr()),
+      appBar: AppBar(
+        surfaceTintColor: Colors.transparent,
+        automaticallyImplyLeading: false,
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        centerTitle: true,
+        title: Container(
+          padding: EdgeInsets.symmetric(horizontal: 32.w),
+          child: Text(
+            LocaleKeys.selectDeliveryLocation.tr(),
+            style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+              fontWeight: FontWeight.w700,
+              fontSize: 17.sp,
+            ),
+            overflow: TextOverflow.ellipsis,
+            maxLines: 1,
+            textAlign: TextAlign.center,
+          ),
+        ),
+        leading: Padding(
+          padding: EdgeInsets.all(10.0.w),
+          child: GestureDetector(
+            onTap:   () => Navigator.pop(context),
+            child: CircleAvatar(
+              radius: 18.w,
+              backgroundColor: Colors.transparent,
+              child: Container(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.stroke, width: 0.5),
+                ),
+                child: Center(
+                  child: EasyLocalization.of(context)!.locale.languageCode == 'ar' ?     Assets.icons.backIcon.svg(
+                    width: 13.w,
+                    height: 13.w,
+                  ) :        Assets.icons.arrowFront.svg(
+                    width: 13.w,
+                    height: 13.w,
+                  )   ,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+
       body: BlocBuilder<AddressesCubit, AddressesState>(
         builder: (context, state) {
           LatLng currentPosition = context.read<AddressesCubit>().currentPosition;

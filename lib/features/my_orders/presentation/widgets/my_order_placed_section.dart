@@ -124,7 +124,7 @@ class MyOrderPlacedSection extends StatelessWidget {
 
                         // Display product price
                         Text(
-                          '${order.price} ج.م', // Product price
+                          '${order.price} ${LocaleKeys.currency.tr()}', // Product price
                           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                             color: AppColors.mainTextColor,
                             fontWeight: FontWeight.w300,
