@@ -7,4 +7,5 @@ class AppLocalCacheKey {
   static const String dayStart = 'day_start';
   static const String dayEnd = 'day_end';
   static const String minimumOrder = 'minimum_order';
+  static const String customerServiceNumber = 'customer_service_number';
 }

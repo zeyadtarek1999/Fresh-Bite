@@ -3,25 +3,25 @@ import 'dart:developer';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:freshBakes/app.dart';
-import 'package:freshBakes/core/enum/alert_enum.dart';
-import 'package:freshBakes/core/services/alert_service.dart';
-import 'package:freshBakes/features/addresses/domain/entities/add_address_entity.dart';
-import 'package:freshBakes/features/addresses/domain/entities/user_address_entity.dart';
-import 'package:freshBakes/features/addresses/domain/entities/city_entity.dart';
-import 'package:freshBakes/features/addresses/domain/entities/area_entity.dart';
-import 'package:freshBakes/features/addresses/domain/entities/streat_address_entity.dart';
-import 'package:freshBakes/features/addresses/domain/use_cases/add_address_uc.dart';
-import 'package:freshBakes/features/addresses/domain/use_cases/delete_address_uc.dart';
-import 'package:freshBakes/features/addresses/domain/use_cases/get_area_uc.dart';
-import 'package:freshBakes/features/addresses/domain/use_cases/get_cities_uc.dart';
-import 'package:freshBakes/features/addresses/domain/use_cases/get_streat_uc.dart';
-import 'package:freshBakes/features/addresses/domain/use_cases/get_user_address_uc.dart';
-import 'package:freshBakes/features/addresses/domain/use_cases/update_address_uc.dart';
-import 'package:freshBakes/features/home/presentation/manager/home_cubit.dart';
-import 'package:freshBakes/features/home_layout/presentation/pages/home_layout.dart';
-import 'package:freshBakes/generated/locale_keys.g.dart';
-import 'package:freshBakes/injection_container.dart';
+import 'package:FreshBite/app.dart';
+import 'package:FreshBite/core/enum/alert_enum.dart';
+import 'package:FreshBite/core/services/alert_service.dart';
+import 'package:FreshBite/features/addresses/domain/entities/add_address_entity.dart';
+import 'package:FreshBite/features/addresses/domain/entities/user_address_entity.dart';
+import 'package:FreshBite/features/addresses/domain/entities/city_entity.dart';
+import 'package:FreshBite/features/addresses/domain/entities/area_entity.dart';
+import 'package:FreshBite/features/addresses/domain/entities/streat_address_entity.dart';
+import 'package:FreshBite/features/addresses/domain/use_cases/add_address_uc.dart';
+import 'package:FreshBite/features/addresses/domain/use_cases/delete_address_uc.dart';
+import 'package:FreshBite/features/addresses/domain/use_cases/get_area_uc.dart';
+import 'package:FreshBite/features/addresses/domain/use_cases/get_cities_uc.dart';
+import 'package:FreshBite/features/addresses/domain/use_cases/get_streat_uc.dart';
+import 'package:FreshBite/features/addresses/domain/use_cases/get_user_address_uc.dart';
+import 'package:FreshBite/features/addresses/domain/use_cases/update_address_uc.dart';
+import 'package:FreshBite/features/home/presentation/manager/home_cubit.dart';
+import 'package:FreshBite/features/home_layout/presentation/pages/home_layout.dart';
+import 'package:FreshBite/generated/locale_keys.g.dart';
+import 'package:FreshBite/injection_container.dart';
 import 'package:fluttertoast/fluttertoast.dart';
  import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:location/location.dart';
@@ -64,6 +64,9 @@ class AddressesCubit extends Cubit<AddressesState> {
   List<CityAddressEntity> citiesVariable = [];
   List<AreaAddressEntity> areasVariable = [];
   List<StreetAddressEntity> streetsVariable = [];
+  
+  // Track which address is currently loading
+  int? loadingAddressId;
 
   TextEditingController addressController = TextEditingController();
   TextEditingController floorController = TextEditingController();
@@ -77,11 +80,11 @@ class AddressesCubit extends Cubit<AddressesState> {
   /// Load addresses
   Future<void> loadAddresses() async {
     try {
-      emit(AddressesLoading());
+      if (!isClosed) emit(AddressesLoading());
       addressesVariable = await getUserAddressesUseCase.execute();
-      emit(AddressesLoaded(addresses: addressesVariable));
+      if (!isClosed) emit(AddressesLoaded(addresses: addressesVariable));
     } catch (e) {
-      emit(AddressesError(error: e.toString()));
+      if (!isClosed) emit(AddressesError(error: e.toString()));
       rethrow;
     }
   }
@@ -91,13 +94,13 @@ class AddressesCubit extends Cubit<AddressesState> {
   /// Edit an existing address
   void editAddress(int index, UserAddressEntity updatedAddress) {
     addressesVariable[index] = updatedAddress;
-    emit(AddressesLoaded(addresses: addressesVariable));
+    if (!isClosed) emit(AddressesLoaded(addresses: addressesVariable));
   }
 
   /// Remove an address
   void removeAddress(int index) {
     addressesVariable.removeAt(index);
-    emit(AddressesLoaded(addresses: addressesVariable));
+    if (!isClosed) emit(AddressesLoaded(addresses: addressesVariable));
   }
 
   /// Update the governorate, city, district, and address details
@@ -113,7 +116,7 @@ class AddressesCubit extends Cubit<AddressesState> {
     } else {
       areasVariable.clear();
       streetsVariable.clear();
-      emit(AddressesUpdated(
+      if (!isClosed) emit(AddressesUpdated(
         governorateId: selectedGovernorateId,
         governorateName: selectedGovernorateName,
         cityId: selectedCityId,
@@ -126,7 +129,7 @@ class AddressesCubit extends Cubit<AddressesState> {
       ));
     }
 
-    emit(AddressesUpdated(
+    if (!isClosed) emit(AddressesUpdated(
       governorateId: selectedGovernorateId,
       governorateName: selectedGovernorateName,
       cityId: selectedCityId,
@@ -150,7 +153,7 @@ class AddressesCubit extends Cubit<AddressesState> {
     } else {
       areasVariable.clear();
       streetsVariable.clear();
-      emit(AddressesUpdated(
+      if (!isClosed) emit(AddressesUpdated(
         governorateId: selectedGovernorateId,
         governorateName: selectedGovernorateName,
         cityId: selectedCityId,
@@ -163,7 +166,7 @@ class AddressesCubit extends Cubit<AddressesState> {
       ));
     }
 
-    emit(AddressesUpdated(
+    if (!isClosed) emit(AddressesUpdated(
       governorateId: selectedGovernorateId,
       governorateName: selectedGovernorateName,
       cityId: selectedCityId,
@@ -183,7 +186,7 @@ class AddressesCubit extends Cubit<AddressesState> {
     log('District selected: $selectedDistrictName');
 
 
-    emit(AddressesUpdated(
+    if (!isClosed) emit(AddressesUpdated(
       governorateId: selectedGovernorateId,
       governorateName: selectedGovernorateName,
       cityId: selectedCityId,
@@ -200,7 +203,7 @@ class AddressesCubit extends Cubit<AddressesState> {
     address = value;
     log('Address updated: $address');
 
-    emit(AddressesUpdated(
+    if (!isClosed) emit(AddressesUpdated(
       governorateId: selectedGovernorateId,
       governorateName: selectedGovernorateName,
       cityId: selectedCityId,
@@ -216,7 +219,7 @@ class AddressesCubit extends Cubit<AddressesState> {
   void updateFloor(String value) {
     floor = value;
 
-    emit(AddressesUpdated(
+    if (!isClosed) emit(AddressesUpdated(
       governorateId: selectedGovernorateId,
       governorateName: selectedGovernorateName,
       cityId: selectedCityId,
@@ -232,7 +235,7 @@ class AddressesCubit extends Cubit<AddressesState> {
   void updateApartmentNumber(String value) {
     apartmentNumber = value;
 
-    emit(AddressesUpdated(
+    if (!isClosed) emit(AddressesUpdated(
       governorateId: selectedGovernorateId,
       governorateName: selectedGovernorateName,
       cityId: selectedCityId,
@@ -251,9 +254,9 @@ class AddressesCubit extends Cubit<AddressesState> {
     try {
       final cities = await getCitiesUseCase.execute();
       citiesVariable = cities;
-      emit(CitiesLoaded(cities: citiesVariable));
+      if (!isClosed) emit(CitiesLoaded(cities: citiesVariable));
     } catch (e) {
-      emit(AddressesError(error: e.toString()));
+      if (!isClosed) emit(AddressesError(error: e.toString()));
     }
   }
 
@@ -263,11 +266,11 @@ class AddressesCubit extends Cubit<AddressesState> {
       log('Fetching areas for city: $selectedGovernorateId');
       final areas = await getAreasUseCase.execute(selectedGovernorateId!);
       areasVariable = areas;
-      emit(AreasLoaded(areas: areasVariable));
+      if (!isClosed) emit(AreasLoaded(areas: areasVariable));
       log('Areas fetched successfully: $areasVariable');
     } catch (e, stackTrace) {
       log('Error fetching areas: $e\n$stackTrace');
-      emit(AddressesError(error: e.toString()));
+      if (!isClosed) emit(AddressesError(error: e.toString()));
     }
   }
 
@@ -277,11 +280,11 @@ class AddressesCubit extends Cubit<AddressesState> {
       log('Fetching streets for area: $selectedCityId');
       final streets = await getStreetsUseCase.execute(selectedCityId!);
       streetsVariable = streets;
-      emit(StreetsLoaded(streets: streetsVariable));
+      if (!isClosed) emit(StreetsLoaded(streets: streetsVariable));
       log('Streets fetched successfully: $streetsVariable');
     } catch (e, stackTrace) {
       log('Error fetching streets: $e\n$stackTrace');
-      emit(AddressesError(error: e.toString()));
+      if (!isClosed) emit(AddressesError(error: e.toString()));
     }
   }
 
@@ -296,7 +299,7 @@ class AddressesCubit extends Cubit<AddressesState> {
     // Print the updated camera position and location
     print('Camera moved to: Latitude: ${currentPosition.latitude}, Longitude: ${currentPosition.longitude}');
 
-    emit(MapPositionUpdated(position: currentPosition, cameraPosition: cameraPosition!));
+    if (!isClosed) emit(MapPositionUpdated(position: currentPosition, cameraPosition: cameraPosition!));
   }
 
 
@@ -323,7 +326,7 @@ class AddressesCubit extends Cubit<AddressesState> {
   void updateSelectedPosition(LatLng newPosition) {
     currentPosition = newPosition;
 
-    emit(MapPositionUpdated(
+    if (!isClosed) emit(MapPositionUpdated(
       position: currentPosition,
       cameraPosition: CameraPosition(target: currentPosition, zoom: 15),
     ));
@@ -331,7 +334,7 @@ class AddressesCubit extends Cubit<AddressesState> {
 
 
   Future<void> getCurrentLocation() async {
-    emit(AddressesLoading());
+    if (!isClosed) emit(AddressesLoading());
 
     Location location = Location();
 
@@ -345,7 +348,7 @@ class AddressesCubit extends Cubit<AddressesState> {
         zoom: 15.0,
       );
 
-      emit(MapPositionUpdated(position: devicePosition, cameraPosition: initialPosition));
+      if (!isClosed) emit(MapPositionUpdated(position: devicePosition, cameraPosition: initialPosition));
       currentPosition = devicePosition;  // Update the cubit's current position
     } else {
       LatLng fallbackLocation = LatLng(30.057642033902706, 31.37310080230236); // Cairo fallback
@@ -353,7 +356,7 @@ class AddressesCubit extends Cubit<AddressesState> {
         target: fallbackLocation,
         zoom: 15.0,
       );
-      emit(MapPositionUpdated(position: fallbackLocation, cameraPosition: initialPosition));
+      if (!isClosed) emit(MapPositionUpdated(position: fallbackLocation, cameraPosition: initialPosition));
     }
   }
 
@@ -361,7 +364,7 @@ class AddressesCubit extends Cubit<AddressesState> {
 
 
   void confirmLocation( BuildContext context ) async {
-    emit(LocationConfirmed(latitude: currentPosition.latitude, longitude: currentPosition.longitude));
+    if (!isClosed) emit(LocationConfirmed(latitude: currentPosition.latitude, longitude: currentPosition.longitude));
 
     log('Confirmed Location: Latitude: ${currentPosition.latitude}, Longitude: ${currentPosition.longitude}');
 
@@ -393,7 +396,7 @@ class AddressesCubit extends Cubit<AddressesState> {
     required bool isDefault,
   }) async {
     try {
-      emit(AddressesLoading());
+      if (!isClosed) emit(AddressesLoading());
 
       final address = await addAddressUseCase.execute(
         cityId: cityId,
@@ -408,7 +411,7 @@ class AddressesCubit extends Cubit<AddressesState> {
         isDefault: isDefault,
       );
 
-      emit(AddressAdded(address: address));
+      if (!isClosed) emit(AddressAdded(address: address));
 
 
 
@@ -428,7 +431,7 @@ class AddressesCubit extends Cubit<AddressesState> {
       );
 
     } catch (e) {
-      emit(AddressesError(error: e.toString()));
+      if (!isClosed) emit(AddressesError(error: e.toString()));
       log('Error adding address: $e');
     }
   }
@@ -448,9 +451,9 @@ class AddressesCubit extends Cubit<AddressesState> {
     required BuildContext context,
   }) async {
     try {
-      emit(AddressesLoading());
+      loadingAddressId = addressId;
+      if (!isClosed) emit(AddressesLoading());
 
-      // Call the update address use case
       await updateAddressUseCase.execute(
         addressId: addressId,
         cityId: cityId,
@@ -464,45 +467,39 @@ class AddressesCubit extends Cubit<AddressesState> {
         long: long,
         isDefault: isDefault,
       );
-print ( 'isdefult  is $isDefault');
-      // Emit success and reset the state
-      emit(AddressesUpdated());
 
-      // Reset all variables and clear controllers
-    await  resetFields();
+      if (!isClosed) {
+        loadingAddressId = null;
+        await resetFields();
+        await loadAddresses();
+        getIt<HomeCubit>().fetchUserAddresses(context);
 
-      // Load updated addresses
-      loadAddresses();
-
-      // Fetch updated user addresses in home cubit
-      getIt<HomeCubit>().fetchUserAddresses(context);
-
-      // Show success message via Toast
-      Fluttertoast.showToast(
-        msg: LocaleKeys.addressEditedSuccess.tr(), // Localized message
-        toastLength: Toast.LENGTH_SHORT,  // You can use LENGTH_SHORT or LENGTH_LONG
-        gravity: ToastGravity.BOTTOM,     // You can change the position, e.g., TOP, BOTTOM, CENTER
-        timeInSecForIosWeb: 1,           // Duration of the toast for iOS/Web
-        backgroundColor: Colors.green,    // Green for success
-        textColor: Colors.white,          // White text color
-        fontSize: 16.0,                   // Font size
-      );
-
-      // Navigate to HomeLayout
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => HomeLayout()),
-            (route) => false,
-      );
+        if (context.mounted) {
+          Fluttertoast.showToast(
+            msg: LocaleKeys.addressEditedSuccess.tr(),
+            toastLength: Toast.LENGTH_SHORT,
+            gravity: ToastGravity.BOTTOM,
+            timeInSecForIosWeb: 1,
+            backgroundColor: Colors.green,
+            textColor: Colors.white,
+            fontSize: 16.0,
+          );
+        }
+      }
     } catch (e) {
-      emit(AddressesError(error: e.toString()));
-
-      // Show error alert
-      getIt<AlertService>().showAlert(
-        context: context,
-        title: LocaleKeys.error.tr(),
-        subtitle: e.toString(),
-        status: AlertStatus.error,
-      );
+      loadingAddressId = null;
+      if (!isClosed) {
+        emit(AddressesError(error: e.toString()));
+        
+        if (context.mounted) {
+          getIt<AlertService>().showAlert(
+            context: context,
+            title: LocaleKeys.error.tr(),
+            subtitle: e.toString(),
+            status: AlertStatus.error,
+          );
+        }
+      }
     }
   }
 
@@ -526,12 +523,12 @@ print ( 'isdefult  is $isDefault');
 
   Future<void> deleteAddress(int addressId) async {
     try {
-      emit(AddressesLoading());
+      if (!isClosed) emit(AddressesLoading());
        await deleteAddressUseCase.execute(addressId: addressId);
        loadAddresses();
-      emit(AddressDeleted());
+      if (!isClosed) emit(AddressDeleted());
     } catch (e) {
-      emit(AddressesError(error: e.toString()));
+      if (!isClosed) emit(AddressesError(error: e.toString()));
     }
   }
 

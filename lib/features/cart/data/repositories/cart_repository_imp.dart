@@ -1,8 +1,8 @@
 import 'dart:developer';
 
-import 'package:freshBakes/features/cart/data/data_sources/cart_remote_data_source.dart';
-import 'package:freshBakes/features/cart/domain/entities/order_entity.dart';
-import 'package:freshBakes/features/cart/domain/repositories/cart_repository.dart';
+import 'package:FreshBite/features/cart/data/data_sources/cart_remote_data_source.dart';
+import 'package:FreshBite/features/cart/domain/entities/order_entity.dart';
+import 'package:FreshBite/features/cart/domain/repositories/cart_repository.dart';
 
 class CartRepositoryImpl implements CartRepository {
   final CartRemoteDataSource remoteDataSource;

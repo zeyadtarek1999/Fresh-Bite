@@ -1,11 +1,11 @@
-import '../../data/models/product_model.dart';
+// lib/features/home/domain/entities/products_entity.dart
 
 class CategoryEntity {
   final int id;
   final String name;
   final int isVisible;
 
-  CategoryEntity({
+  const CategoryEntity({
     required this.id,
     required this.name,
     required this.isVisible,
@@ -24,7 +24,7 @@ class ProductEntity {
   final double? salePrice;
   final String createdAt;
   final List<CategoryEntity> categories;
-  int quantity;  // <-- Add the quantity field to track product quantity
+  int quantity;
 
   ProductEntity({
     required this.id,
@@ -38,7 +38,7 @@ class ProductEntity {
     this.salePrice,
     required this.createdAt,
     required this.categories,
-    this.quantity = 0, // <-- Default to 0 if no quantity is specified
+    this.quantity = 0,
   });
 }
 
@@ -48,50 +48,10 @@ class CategoryWithProductsEntity {
   final int categoryVisible;
   final List<ProductEntity> products;
 
-  CategoryWithProductsEntity({
+  const CategoryWithProductsEntity({
     required this.categoryId,
     required this.categoryName,
     required this.categoryVisible,
     required this.products,
   });
-}
-
-
-extension CategoryWithProductsModelMapper on CategoryWithProductsModel {
-  CategoryWithProductsEntity toEntity() {
-    return CategoryWithProductsEntity(
-      categoryId: categoryId,
-      categoryName: categoryName,
-      categoryVisible: categoryVisible,
-      products: products.map((product) => product.toEntity()).toList(),
-    );
-  }
-}
-
-extension ProductModelMapper on ProductModel {
-  ProductEntity toEntity() {
-    return ProductEntity(
-      id: id,
-      name: name,
-      description: description,
-      image: image,
-      inStock: inStock,
-      isVisible: isVisible,
-      visibleTuesday: visibleTuesday,
-      price: price,
-      salePrice: salePrice,
-      createdAt: createdAt,
-      categories: categories.map((category) => category.toEntity()).toList(),
-    );
-  }
-}
-
-extension CategoryModelMapper on CategoryModel {
-  CategoryEntity toEntity() {
-    return CategoryEntity(
-      id: id,
-      name: name,
-      isVisible: isVisible,
-    );
-  }
 }

@@ -3,10 +3,10 @@ import 'dart:developer';
 import  'package:bloc/bloc.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:freshBakes/core/app_constants/local_cache_keys.dart';
-import 'package:freshBakes/core/helpers/shared_prefrences.dart';
+import 'package:FreshBite/core/app_constants/local_cache_keys.dart';
+import 'package:FreshBite/core/helpers/shared_prefrences.dart';
 
-import 'package:freshBakes/injection_container.dart';
+import 'package:FreshBite/injection_container.dart';
 import 'package:meta/meta.dart';
 
 import '../../../home_layout/presentation/pages/home_layout.dart';
@@ -17,7 +17,7 @@ class OnBoardingCubit extends Cubit<OnBoardingState> {
   OnBoardingCubit() : super(OnBoardingInitial());
 
   void goToLogin() {
-    emit(OnBoardingLoginState());
+    if (!isClosed) emit(OnBoardingLoginState());
   }
 
 
@@ -38,7 +38,7 @@ class OnBoardingCubit extends Cubit<OnBoardingState> {
             (route) => false,
       );
 
-      emit(OnBoardingGoToHomeState());
+      if (!isClosed) emit(OnBoardingGoToHomeState());
     } else {
       log('[OnBoarding] No token found. Stay in OnBoarding.');
     }

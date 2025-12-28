@@ -2,12 +2,12 @@ import 'package:bloc/bloc.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:freshBakes/config/routes/app_routes.dart';
-import 'package:freshBakes/core/enum/alert_enum.dart';
-import 'package:freshBakes/core/validations/app_validation.dart';
-import 'package:freshBakes/features/auth/register/domain/use_cases/register_uc.dart';
-import 'package:freshBakes/features/home_layout/presentation/pages/home_layout.dart';
-import 'package:freshBakes/generated/locale_keys.g.dart';
+import 'package:FreshBite/config/routes/app_routes.dart';
+import 'package:FreshBite/core/enum/alert_enum.dart';
+import 'package:FreshBite/core/validations/app_validation.dart';
+import 'package:FreshBite/features/auth/register/domain/use_cases/register_uc.dart';
+import 'package:FreshBite/features/home_layout/presentation/pages/home_layout.dart';
+import 'package:FreshBite/generated/locale_keys.g.dart';
 import 'package:meta/meta.dart';
 
 import '../../../../../core/services/alert_service.dart';
@@ -22,7 +22,7 @@ class RegisterCubit extends Cubit<RegisterState> {
   RegisterCubit({required this.registerUseCase}) : super(RegisterInitial());
 
   /// Form Key
-  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+  final GlobalKey<FormState> formKey = GlobalKey<FormState>(debugLabel: 'registerFormKey');
 
   /// Controllers for text fields
   final TextEditingController nameController = TextEditingController();
@@ -42,13 +42,13 @@ class RegisterCubit extends Cubit<RegisterState> {
   /// Toggle password visibility
   void togglePasswordVisibility() {
     isPasswordVisible = !isPasswordVisible;
-    emit(RegisterPasswordVisibilityChanged());
+    if (!isClosed) emit(RegisterPasswordVisibilityChanged());
     checkFormValidity();
   }
 
   void toggleConfirmPasswordVisibility() {
     isConfirmPasswordVisible = !isConfirmPasswordVisible;
-    emit(RegisterConfirmPasswordVisibilityChanged());
+    if (!isClosed) emit(RegisterConfirmPasswordVisibilityChanged());
     checkFormValidity();
   }
 
@@ -66,14 +66,14 @@ class RegisterCubit extends Cubit<RegisterState> {
   ///  Function to update form validation state
   void checkFormValidity() {
     isFormValid = _isFormValid();
-    emit(RegisterFormChecked(isFormValid));
+    if (!isClosed) emit(RegisterFormChecked(isFormValid));
   }
 
   /// register the user
   Future<void> registerUser(BuildContext context) async {
     if (!isFormValid) return;
 
-    emit(RegisterLoading());
+    if (!isClosed) emit(RegisterLoading());
 
     final registerParams = RegisterParams(
       name: nameController.text,
@@ -85,14 +85,14 @@ class RegisterCubit extends Cubit<RegisterState> {
     try {
       final registerResponse = await registerUseCase(registerParams);
 
-      emit(RegisterSuccess(registerResponse));
+      if (!isClosed) emit(RegisterSuccess(registerResponse));
       Navigator.pushAndRemoveUntil(
         context,
         MaterialPageRoute(builder: (context) => const HomeLayout()),
         (route) => false,
       );
     } catch (error) {
-      emit(RegisterFailure(error.toString()));
+      if (!isClosed) emit(RegisterFailure(error.toString()));
       Fluttertoast.showToast(
           msg: error.toString(),
           toastLength: Toast.LENGTH_LONG,

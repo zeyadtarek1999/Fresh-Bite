@@ -1,8 +1,8 @@
 import 'package:bloc/bloc.dart';
 import 'package:flutter/material.dart';
-import 'package:freshBakes/features/cart/presentation/pages/cart_screen.dart';
-import 'package:freshBakes/features/home/presentation/pages/home_screen.dart';
-import 'package:freshBakes/features/profile/presentation/pages/profile_screen.dart';
+import 'package:FreshBite/features/cart/presentation/pages/cart_screen.dart';
+import 'package:FreshBite/features/home/presentation/pages/home_screen.dart';
+import 'package:FreshBite/features/profile/presentation/pages/profile_screen.dart';
 import 'package:meta/meta.dart';
 
 import '../../../my_orders/presentation/pages/my_order_screen.dart';
@@ -24,10 +24,10 @@ class HomeLayoutCubit extends Cubit<HomeLayoutState> {
 
   void changeTab(int index) {
     currentIndex = index;
-    emit(HomeLayoutUpdated());
+    if (!isClosed) emit(HomeLayoutUpdated());
   }
   void goToHome() {
     currentIndex = 0;
-    emit(HomeLayoutUpdated());
+    if (!isClosed) emit(HomeLayoutUpdated());
   }
 }

@@ -1,12 +1,12 @@
 import 'dart:developer';
-import 'package:freshBakes/core/api/api_consumer.dart';
-import 'package:freshBakes/core/api/end_points.dart';
-import 'package:freshBakes/core/app_constants/local_cache_keys.dart';
-import 'package:freshBakes/core/helpers/shared_prefrences.dart';
-import 'package:freshBakes/features/auth/sign_in/data/models/login_model.dart';
-import 'package:freshBakes/features/auth/sign_in/domain/use_cases/login_uc.dart';
+import 'package:FreshBite/core/api/api_consumer.dart';
+import 'package:FreshBite/core/api/end_points.dart';
+import 'package:FreshBite/core/app_constants/local_cache_keys.dart';
+import 'package:FreshBite/core/helpers/shared_prefrences.dart';
+import 'package:FreshBite/features/auth/sign_in/data/models/login_model.dart';
+import 'package:FreshBite/features/auth/sign_in/domain/use_cases/login_uc.dart';
 
-import 'package:freshBakes/injection_container.dart';
+import 'package:FreshBite/injection_container.dart';
 
 abstract class LoginRemoteDataSource {
   Future<LoginModel> loginUser(LoginParams params);

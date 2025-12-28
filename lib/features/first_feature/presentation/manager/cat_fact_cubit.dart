@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:freshBakes/core/usecases/usecase.dart';
-import 'package:freshBakes/features/first_feature/domain/entities/cat_fact_entity.dart';
+import 'package:FreshBite/core/usecases/usecase.dart';
+import 'package:FreshBite/features/first_feature/domain/entities/cat_fact_entity.dart';
 import 'package:meta/meta.dart';
 
 import '../../domain/use_cases/first_feature_uc.dart';
@@ -15,10 +15,10 @@ class CatFactCubit extends Cubit<CatFactState> {
   static CatFactCubit get(context) => BlocProvider.of(context);
 
   void getCatFact() async {
-    emit(CatFactLoadingState());
+    if (!isClosed) emit(CatFactLoadingState());
     var response = await featureUc.call(NoParams());
 
-    emit(response.fold((l) => CatFactErrorState(errMsg: l.massage),
+    if (!isClosed) emit(response.fold((l) => CatFactErrorState(errMsg: l.massage),
         (r) => CatFactSuccessState(catFactEntity: r)));
   }
 }

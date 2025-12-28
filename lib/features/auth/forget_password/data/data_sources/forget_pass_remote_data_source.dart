@@ -1,7 +1,8 @@
 import 'dart:developer';
-import 'package:freshBakes/core/api/api_consumer.dart';
-import 'package:freshBakes/core/api/end_points.dart';
-import 'package:freshBakes/features/auth/forget_password/data/models/forget_pass_model.dart';
+
+import '../../../../../core/api/api_consumer.dart';
+import '../../../../../core/api/end_points.dart';
+import '../models/forget_pass_model.dart';
 
 abstract class ForgetPasswordRemoteDataSource {
   Future<ForgetPasswordModel> forgetPassword(String email);
@@ -27,7 +28,7 @@ class ForgetPasswordRemoteDataSourceImpl implements ForgetPasswordRemoteDataSour
 
       log('[API Response] ForgetPassword: $response');
 
-       return ForgetPasswordModel.fromJson(response);
+      return ForgetPasswordModel.fromJson(response);
     } catch (error, stackTrace) {
       log('[API Error] Failed to forget password: $error\n$stackTrace');
       rethrow;

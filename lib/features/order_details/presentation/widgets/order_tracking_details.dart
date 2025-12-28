@@ -1,19 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:freshBakes/core/utils/app_colors.dart';
+import 'package:FreshBite/core/utils/app_colors.dart';
 import 'package:intl/intl.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:freshBakes/generated/locale_keys.g.dart';
+import 'package:FreshBite/generated/locale_keys.g.dart';
 import '../../../../core/utils/custom_stepper.dart';
 
 class OrderTrackingDetails extends StatelessWidget {
   final String orderId;
+  final String createdAt; // Add this parameter
 
-  const OrderTrackingDetails({Key? key, required this.orderId}) : super(key: key);
+  const OrderTrackingDetails({
+    Key? key,
+    required this.orderId,
+    required this.createdAt, // Add this to constructor
+  }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    final String formattedDateTime = DateFormat('dd/MM/yyyy h:mm a').format(DateTime.now());
+    // Parse the createdAt string to DateTime, then format it
+    final String formattedDateTime = DateFormat('dd/MM/yyyy h:mm a').format(
+      DateTime.parse(createdAt),
+    );
 
     return Container(
       width: double.infinity,
@@ -46,7 +54,7 @@ class OrderTrackingDetails extends StatelessWidget {
                 ),
               ),
               Text(
-              '#$orderId',
+                '#$orderId',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   fontWeight: FontWeight.w400,
                   color: AppColors.hintColor,

@@ -2,13 +2,13 @@ import 'dart:developer';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:freshBakes/core/utils/app_colors.dart';
-import 'package:freshBakes/features/home_layout/presentation/manager/home_layout_cubit.dart';
-import 'package:freshBakes/generated/locale_keys.g.dart';
-import 'package:freshBakes/injection_container.dart';
+import 'package:FreshBite/core/utils/app_colors.dart';
+import 'package:FreshBite/features/home_layout/presentation/manager/home_layout_cubit.dart';
+import 'package:FreshBite/generated/locale_keys.g.dart';
+import 'package:FreshBite/injection_container.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:freshBakes/gen/assets.gen.dart';
-import 'package:freshBakes/shared_widgets/cached_network_image_widget.dart';
+import 'package:FreshBite/gen/assets.gen.dart';
+import 'package:FreshBite/shared_widgets/cached_network_image_widget.dart';
 import 'package:lazy_load_scrollview/lazy_load_scrollview.dart';
 import '../../../../shared_widgets/custom_app_bar/custom_app_bar.dart';
 import '../manager/my_orders_cubit.dart';
@@ -65,19 +65,16 @@ class MyOrdersScreen extends StatelessWidget {
                       final order = orders[index];
                       String statusText;
 
-                      // Get the current language
-                      String languageCode = EasyLocalization.of(context)!.locale.languageCode;
-
                       // Set the order status text based on the language and status
                       switch (order.status) {
                         case 'processing':
-                          statusText = languageCode == 'ar' ? 'قيد التحضير' : 'Processing';
+                          statusText = LocaleKeys.statusProcessing.tr();
                           break;
                         case 'shipped':
-                          statusText = languageCode == 'ar' ? 'جاري الشحن' : 'Shipping';
+                          statusText = LocaleKeys.statusShipped.tr();
                           break;
                         case 'completed':
-                          statusText = languageCode == 'ar' ? 'مكتمل' : 'Completed';
+                          statusText = LocaleKeys.statusCompleted.tr();
                           break;
                         default:
                           statusText = order.status;

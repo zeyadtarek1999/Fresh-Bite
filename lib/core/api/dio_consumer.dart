@@ -2,17 +2,22 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
-import 'package:freshBakes/injection_container.dart';
-import 'package:freshBakes/core/error/exceptions.dart';
-import 'package:freshBakes/core/api/api_consumer.dart';
-import 'package:freshBakes/core/api/app_interceptors.dart';
-import 'package:freshBakes/core/api/end_points.dart';
+import 'package:FreshBite/injection_container.dart';
+import 'package:FreshBite/core/error/exceptions.dart';
+import 'package:FreshBite/core/api/api_consumer.dart';
+import 'package:FreshBite/core/api/app_interceptors.dart';
+import 'package:FreshBite/core/api/end_points.dart';
+import 'package:FreshBite/core/app_constants/local_cache_keys.dart';
+import 'package:FreshBite/core/helpers/shared_prefrences.dart';
+import 'package:FreshBite/config/routes/app_routes.dart';
 
 import '../../app.dart';
 
 class DioConsumer implements ApiConsumer {
   final Dio client;
+  static bool _isNavigatingToAuth = false;
 
   DioConsumer({required this.client}) {
     (client.httpClientAdapter as IOHttpClientAdapter).createHttpClient = () {
@@ -134,6 +139,7 @@ class DioConsumer implements ApiConsumer {
       case DioExceptionType.badCertificate:
         throw const ServerException('Bad Certificate');
       case DioExceptionType.badResponse:
+        _handle401Unauthorized(error);
         throw ServerException.fromResponse(error.response!.statusCode!, error.response!.data);
       case DioExceptionType.cancel:
         throw const ServerException('Request Canceled');
@@ -141,6 +147,40 @@ class DioConsumer implements ApiConsumer {
         throw const ServerException('No Internet Connection');
       case DioExceptionType.unknown:
         throw const ServerException('There was an error, Try again!');
+    }
+  }
+
+  void _handle401Unauthorized(DioException error) {
+    if (error.response?.statusCode == 401) {
+      _clearTokenAndNavigateToAuth();
+    }
+  }
+
+  Future<void> _clearTokenAndNavigateToAuth() async {
+    if (_isNavigatingToAuth) return;
+    _isNavigatingToAuth = true;
+
+    try {
+      final cache = getIt<CacheHelper>();
+      await cache.removeData(key: AppLocalCacheKey.token);
+      await cache.removeData(key: AppLocalCacheKey.role);
+      await cache.removeData(key: AppLocalCacheKey.userId);
+
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final context = navigatorKey.currentContext;
+        if (context != null && context.mounted) {
+          Navigator.of(context).pushNamedAndRemoveUntil(
+            AppRoutes.signInScreen,
+            (route) => false,
+          );
+        }
+        Future.delayed(const Duration(seconds: 1), () {
+          _isNavigatingToAuth = false;
+        });
+      });
+    } catch (e) {
+      debugPrint('[401 Handler] Error clearing token: $e');
+      _isNavigatingToAuth = false;
     }
   }
 }

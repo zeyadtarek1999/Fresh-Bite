@@ -1,42 +1,49 @@
-// forget_pass_entity.dart
 class ForgetPasswordEntity {
   final String status;
   final String msg;
-  final Data data;
+  final Data? data;
 
   ForgetPasswordEntity({
     required this.status,
     required this.msg,
-    required this.data,
+    this.data,
   });
 
-  // Factory constructor to create the entity from a JSON response
   factory ForgetPasswordEntity.fromJson(Map<String, dynamic> json) {
+    final rawData = json['data'];
+
+    Data? parsedData;
+    if (rawData is List && rawData.isNotEmpty) {
+      parsedData = Data.fromJson(rawData.first);
+    } else if (rawData is Map<String, dynamic>) {
+      parsedData = Data.fromJson(rawData);
+    } else {
+      parsedData = null;
+    }
+
     return ForgetPasswordEntity(
       status: json['status'] as String,
       msg: json['msg'] as String,
-      data: Data.fromJson(json['data']),
+      data: parsedData,
     );
   }
 
-  // To JSON method for sending data to the backend
   Map<String, dynamic> toJson() {
     return {
       'status': status,
       'msg': msg,
-      'data': data.toJson(),
+      'data': data?.toJson(), // ✅ null-safe
     };
   }
 }
-
 class Data {
-  final int otp;
+  final int? otp; // ✅ make it nullable just in case
 
-  Data({required this.otp});
+  Data({this.otp});
 
   factory Data.fromJson(Map<String, dynamic> json) {
     return Data(
-      otp: json['otp'] as int,
+      otp: json['otp'] != null ? json['otp'] as int : null,
     );
   }
 

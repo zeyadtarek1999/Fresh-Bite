@@ -1,6 +1,6 @@
 import 'package:bloc/bloc.dart';
-import 'package:freshBakes/features/my_orders/domain/use_cases/fetch_my_order_uc.dart';
-import 'package:freshBakes/features/my_orders/domain/entities/orders_entity.dart';
+import 'package:FreshBite/features/my_orders/domain/use_cases/fetch_my_order_uc.dart';
+import 'package:FreshBite/features/my_orders/domain/entities/orders_entity.dart';
 import 'package:meta/meta.dart';
 
 part 'my_orders_state.dart';
@@ -22,7 +22,7 @@ class MyOrdersCubit extends Cubit<MyOrdersState> {
         print('Resetting orders...');
         nextPage = 1;
         ordersList.clear();
-        emit(MyOrdersLoading());
+        if (!isClosed) emit(MyOrdersLoading());
       }
 
       if (nextPage != null) {
@@ -32,20 +32,20 @@ class MyOrdersCubit extends Cubit<MyOrdersState> {
         ordersList.addAll(response.orders);
         nextPage = response.pagination.nextPage;
 
-        emit(MyOrdersLoaded(
+        if (!isClosed) emit(MyOrdersLoaded(
           orders:ordersList,
           pagination: response.pagination,
         ));
         print('Orders loaded successfully for page $nextPage');
       } else {
-        emit(MyOrdersLoaded(
+        if (!isClosed) emit(MyOrdersLoaded(
           orders: [],
           pagination: PaginationEntity(currentPage: 1, totalPages: 1),
         ));
         print('No more data to fetch');
       }
     } catch (e) {
-      emit(MyOrdersError(error: e.toString()));
+      if (!isClosed) emit(MyOrdersError(error: e.toString()));
       print('Error loading orders: $e');
     }
   }

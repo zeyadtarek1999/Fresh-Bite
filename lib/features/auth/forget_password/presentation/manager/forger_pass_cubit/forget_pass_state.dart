@@ -38,21 +38,3 @@ class ChangePassError extends ForgetPassState {
   final String message;
   ChangePassError(this.message);
 }
-
-class OtpLoading extends ForgetPassState {}
-
-class OtpResent extends ForgetPassState {}
-
-class OtpVerified extends ForgetPassState {}
-
-class OtpExpired extends ForgetPassState {}
-
-class OtpTimerUpdate extends ForgetPassState {
-  final int remainingTime;
-  OtpTimerUpdate(this.remainingTime);
-}
-
-class OtpError extends ForgetPassState {
-  final String message;
-  OtpError(this.message);
-}

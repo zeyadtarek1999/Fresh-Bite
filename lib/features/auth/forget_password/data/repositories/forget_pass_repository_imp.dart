@@ -1,9 +1,9 @@
 // forget_password_repository_impl.dart
 
 import 'dart:developer';
-import 'package:freshBakes/features/auth/forget_password/data/data_sources/forget_pass_remote_data_source.dart';
-import 'package:freshBakes/features/auth/forget_password/domain/entities/forget_pass_entity.dart';
-import 'package:freshBakes/features/auth/forget_password/domain/repositories/forget_pass_repository.dart';
+import 'package:FreshBite/features/auth/forget_password/data/data_sources/forget_pass_remote_data_source.dart';
+import 'package:FreshBite/features/auth/forget_password/domain/entities/forget_pass_entity.dart';
+import 'package:FreshBite/features/auth/forget_password/domain/repositories/forget_pass_repository.dart';
 
 class ForgetPasswordRepositoryImpl implements ForgetPasswordRepository {
   final ForgetPasswordRemoteDataSource remoteDataSource;

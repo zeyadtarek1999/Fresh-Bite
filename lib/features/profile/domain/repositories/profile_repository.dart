@@ -1,5 +1,5 @@
-import 'package:freshBakes/features/profile/domain/entities/profile_entity.dart';
-import 'package:freshBakes/features/profile/domain/entities/terms_entity.dart';
+import 'package:FreshBite/features/profile/domain/entities/profile_entity.dart';
+import 'package:FreshBite/features/profile/domain/entities/terms_entity.dart';
 
 abstract class ProfileRepository {
   Future<ProfileEntity> getProfile();

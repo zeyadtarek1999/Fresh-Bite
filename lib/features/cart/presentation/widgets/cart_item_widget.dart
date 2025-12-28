@@ -1,11 +1,11 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:freshBakes/gen/assets.gen.dart';
-import 'package:freshBakes/generated/locale_keys.g.dart';
+import 'package:FreshBite/gen/assets.gen.dart';
+import 'package:FreshBite/generated/locale_keys.g.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:freshBakes/shared_widgets/cached_network_image_widget.dart';
-import 'package:freshBakes/core/utils/app_colors.dart';
-import 'package:freshBakes/features/cart/data/models/cart_item.dart';
+import 'package:FreshBite/shared_widgets/cached_network_image_widget.dart';
+import 'package:FreshBite/core/utils/app_colors.dart';
+import 'package:FreshBite/features/cart/data/models/cart_item.dart';
 
 class CartItemWidget extends StatelessWidget {
   final CartItem item;
@@ -59,14 +59,14 @@ class CartItemWidget extends StatelessWidget {
                 border: Border.all(color: AppColors.mainColor),
                 borderRadius: BorderRadius.circular(20.r), // More rounded
               ),
-              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   GestureDetector(
                     onTap: onDecrease,
                     child: Icon(Icons.remove,
-                        size: 20.w, color: AppColors.stroke),
+                        size: 17.w, color: AppColors.stroke),
                   ),
                   SizedBox(width: 10.w),
 
@@ -81,7 +81,7 @@ class CartItemWidget extends StatelessWidget {
                     padding: EdgeInsets.symmetric(horizontal: 6.w),
                     child: Text(
                       item.quantity.toString(),
-                      style: Theme.of(context).textTheme.bodyMedium,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize: 14.sp),
                     ),
                   ),
                   SizedBox(width: 10.w),
@@ -89,7 +89,7 @@ class CartItemWidget extends StatelessWidget {
                   GestureDetector(
                     onTap: onIncrease,
                     child:
-                    Icon(Icons.add, size: 20.w, color: AppColors.stroke),
+                    Icon(Icons.add, size: 17.w, color: AppColors.stroke),
                   ),
                 ],
               ),

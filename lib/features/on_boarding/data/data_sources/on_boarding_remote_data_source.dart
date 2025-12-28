@@ -1,8 +1,8 @@
 import 'dart:developer';
 
-import 'package:freshBakes/core/api/api_consumer.dart';
-import 'package:freshBakes/core/api/end_points.dart';
-import 'package:freshBakes/features/on_boarding/data/models/setting_model.dart';
+import 'package:FreshBite/core/api/api_consumer.dart';
+import 'package:FreshBite/core/api/end_points.dart';
+import 'package:FreshBite/features/on_boarding/data/models/setting_model.dart';
 
 abstract class OnboardingRemoteDataSource {
   Future<SettingsModel> getSettingData();

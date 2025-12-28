@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
- import 'package:freshBakes/core/utils/app_colors.dart';
-import 'package:freshBakes/core/validations/app_validation.dart';
- import 'package:freshBakes/generated/locale_keys.g.dart';
-import 'package:freshBakes/injection_container.dart';
-import 'package:freshBakes/shared_widgets/buttons/elevated_btn_widget.dart';
-import 'package:freshBakes/shared_widgets/custom_text_form_field.dart';
+ import 'package:FreshBite/core/utils/app_colors.dart';
+import 'package:FreshBite/core/validations/app_validation.dart';
+ import 'package:FreshBite/generated/locale_keys.g.dart';
+import 'package:FreshBite/injection_container.dart';
+import 'package:FreshBite/shared_widgets/buttons/elevated_btn_widget.dart';
+import 'package:FreshBite/shared_widgets/custom_text_form_field.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:freshBakes/shared_widgets/custom_app_bar/custom_app_bar.dart';
-import 'package:freshBakes/features/auth/forget_password/presentation/manager/forger_pass_cubit/forget_pass_cubit.dart';
+import 'package:FreshBite/shared_widgets/custom_app_bar/custom_app_bar.dart';
+import 'package:FreshBite/features/auth/forget_password/presentation/manager/forger_pass_cubit/forget_pass_cubit.dart';
 import 'package:easy_localization/easy_localization.dart';
 
 class ForgetPassScreen extends StatelessWidget {
@@ -20,7 +20,7 @@ class ForgetPassScreen extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
         child: BlocBuilder<ForgetPassCubit, ForgetPassState>(
           builder: (BuildContext context, ForgetPassState state) {
-            final ForgetPassCubit cubit = context.read<ForgetPassCubit>();
+            final cubit = context.read<ForgetPassCubit>();
 
             return Form(
               key: cubit.formKey,
@@ -31,6 +31,8 @@ class ForgetPassScreen extends StatelessWidget {
                   children: <Widget>[
                     _buildInputTitle(context, LocaleKeys.enterEmailTitle.tr()),
                     SizedBox(height: 15.h),
+
+                    /// Email Field
                     CustomTextFormFieldWidget(
                       controller: cubit.emailController,
                       hint: LocaleKeys.enterEmail.tr(),
@@ -40,37 +42,32 @@ class ForgetPassScreen extends StatelessWidget {
                     ),
                     SizedBox(height: 25.h),
 
-                    BlocBuilder<ForgetPassCubit, ForgetPassState>(
-                      builder: (BuildContext context, ForgetPassState state) {
-                        bool isButtonActive = (state is ForgetPassFormChecked) ? state.isValid : false;
-                        final cubit = context.read<ForgetPassCubit>();
-
-                        return CustomElevatedButtonWidget(
-                          btnWidth: double.infinity,
-                          btnHeight: 55.h,
-                          text: state is ForgetPassLoading
-                              ? LocaleKeys.sending.tr()
-                              : LocaleKeys.continueText.tr(),
-                          onPressed: isButtonActive
-                              ? () {
-                            FocusScope.of(context).unfocus();
-                            cubit.sendResetLink(context);
-                          }
-                              : () {},
-                          textStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: AppColors.white,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 16.sp,
-                          ),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor:
-                            isButtonActive ? AppColors.mainColor : Colors.grey,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(30.r),
-                            ),
-                          ),
-                        );
+                    /// Submit Button
+                    CustomElevatedButtonWidget(
+                      btnWidth: double.infinity,
+                      btnHeight: 55.h,
+                      text: state is ForgetPassLoading
+                          ? LocaleKeys.sending.tr()
+                          : LocaleKeys.continueText.tr(),
+                      onPressed: () {
+                        if (cubit.isFormValid && state is! ForgetPassLoading) {
+                          cubit.sendResetLink(context);
+                        }
                       },
+
+                      textStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: AppColors.white,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 16.sp,
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: cubit.isFormValid && state is! ForgetPassLoading
+                            ? AppColors.mainColor
+                            : Colors.grey,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(30.r),
+                        ),
+                      ),
                     ),
 
                     SizedBox(height: 20.h),

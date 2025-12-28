@@ -1,8 +1,8 @@
 // forget_password_use_case.dart
 
 import 'dart:developer';
-import 'package:freshBakes/features/auth/forget_password/domain/repositories/forget_pass_repository.dart';
-import 'package:freshBakes/features/auth/forget_password/domain/entities/forget_pass_entity.dart';
+import 'package:FreshBite/features/auth/forget_password/domain/repositories/forget_pass_repository.dart';
+import 'package:FreshBite/features/auth/forget_password/domain/entities/forget_pass_entity.dart';
 
 class ForgetPasswordUseCase {
   final ForgetPasswordRepository repository;

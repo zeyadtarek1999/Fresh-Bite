@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:freshBakes/core/utils/app_colors.dart';
-import 'package:freshBakes/features/cart/presentation/manager/cart_cubit.dart';
-import 'package:freshBakes/features/order_details/presentation/manager/order_details_cubit.dart';
-import 'package:freshBakes/gen/assets.gen.dart';
-import 'package:freshBakes/injection_container.dart';
-import 'package:freshBakes/shared_widgets/custom_app_bar/custom_app_bar.dart';
+import 'package:FreshBite/core/utils/app_colors.dart';
+import 'package:FreshBite/features/cart/presentation/manager/cart_cubit.dart';
+import 'package:FreshBite/features/order_details/presentation/manager/order_details_cubit.dart';
+import 'package:FreshBite/gen/assets.gen.dart';
+import 'package:FreshBite/injection_container.dart';
+import 'package:FreshBite/shared_widgets/custom_app_bar/custom_app_bar.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:freshBakes/generated/locale_keys.g.dart';
+import 'package:FreshBite/generated/locale_keys.g.dart';
 
 import '../widgets/order_address_delivery_details.dart';
 import '../widgets/orders_placed_details.dart';
@@ -40,7 +40,7 @@ class OrderDetailsScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            OrderTrackingDetails(orderId: orderDetails.id.toString()),
+            OrderTrackingDetails(orderId: orderDetails.id.toString() ,createdAt:  orderDetails.createdAt  ),
             SizedBox(height: 16.h),
             Divider(
               color: AppColors.stroke,

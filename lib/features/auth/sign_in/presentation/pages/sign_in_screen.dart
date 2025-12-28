@@ -2,15 +2,15 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:freshBakes/config/routes/app_routes.dart';
-import 'package:freshBakes/core/utils/app_colors.dart';
-import 'package:freshBakes/core/validations/app_validation.dart';
-import 'package:freshBakes/features/auth/sign_in/presentation/manager/sign_in_cubit.dart';
-import 'package:freshBakes/gen/assets.gen.dart';
-import 'package:freshBakes/generated/locale_keys.g.dart';
-import 'package:freshBakes/injection_container.dart';
-import 'package:freshBakes/shared_widgets/buttons/elevated_btn_widget.dart';
-import 'package:freshBakes/shared_widgets/custom_text_form_field.dart';
+import 'package:FreshBite/config/routes/app_routes.dart';
+import 'package:FreshBite/core/utils/app_colors.dart';
+import 'package:FreshBite/core/validations/app_validation.dart';
+import 'package:FreshBite/features/auth/sign_in/presentation/manager/sign_in_cubit.dart';
+import 'package:FreshBite/gen/assets.gen.dart';
+import 'package:FreshBite/generated/locale_keys.g.dart';
+import 'package:FreshBite/injection_container.dart';
+import 'package:FreshBite/shared_widgets/buttons/elevated_btn_widget.dart';
+import 'package:FreshBite/shared_widgets/custom_text_form_field.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class SignInScreen extends StatelessWidget {

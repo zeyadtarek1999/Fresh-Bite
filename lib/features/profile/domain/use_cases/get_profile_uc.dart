@@ -1,7 +1,7 @@
 import 'dart:developer';
 
-import 'package:freshBakes/features/profile/domain/entities/profile_entity.dart'; // Use entities
-import 'package:freshBakes/features/profile/domain/repositories/profile_repository.dart';
+import 'package:FreshBite/features/profile/domain/entities/profile_entity.dart'; // Use entities
+import 'package:FreshBite/features/profile/domain/repositories/profile_repository.dart';
 
 class GetProfileUseCase {
   final ProfileRepository repository;

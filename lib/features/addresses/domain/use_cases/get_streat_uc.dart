@@ -1,7 +1,7 @@
 import 'dart:developer';
 
-import 'package:freshBakes/features/addresses/domain/entities/streat_address_entity.dart';
-import 'package:freshBakes/features/addresses/domain/repositories/address_repository.dart';
+import 'package:FreshBite/features/addresses/domain/entities/streat_address_entity.dart';
+import 'package:FreshBite/features/addresses/domain/repositories/address_repository.dart';
 
 class GetStreetsUseCase {
   final AddressRepository repository;

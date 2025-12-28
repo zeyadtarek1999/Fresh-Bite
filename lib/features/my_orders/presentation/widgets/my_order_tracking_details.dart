@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:freshBakes/core/utils/app_colors.dart';
-import 'package:intl/intl.dart';
+ import 'package:intl/intl.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:freshBakes/generated/locale_keys.g.dart';
+ import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/custom_stepper.dart';
+import '../../../../generated/locale_keys.g.dart';
 
 class MyOrderTrackingDetails extends StatelessWidget {
   final String orderId;
@@ -19,54 +19,65 @@ class MyOrderTrackingDetails extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final String formattedDateTime = DateFormat('dd/MM/yyyy h:mm a').format(DateTime.now());
-    String languageCode = EasyLocalization.of(context)!.locale.languageCode;
 
-    // Set the order status text based on the language and status
-    String statusText = '';
-    switch (orderStatus) {
-      case 'processing':
-        statusText = languageCode == 'ar' ? 'قيد التحضير' : 'Processing';
-        break;
-      case 'shipped':
-        statusText = languageCode == 'ar' ? 'جاري الشحن' : 'Shipping';
-        break;
-      case 'completed':
-        statusText = languageCode == 'ar' ? 'مكتمل' : 'Completed';
-        break;
-      default:
-        statusText = orderStatus;
-        break;
+    // Helper function to get professional step subtitle synced with order status
+    // Each step displays appropriate text based on the current order status
+    String _getStepSubtitle(int stepIndex, String status) {
+      switch (stepIndex) {
+        case 0: // Step 1: Order Received - Always completed when order exists
+        // Step 1 is always completed when order status exists (processing, shipped, or completed)
+          return LocaleKeys.stepReceivedSuccess.tr(); // "Order received successfully" / "تم استلام الطلب بنجاح"
+        case 1: // Step 2: Out for Delivery
+          if (status == 'processing') {
+            // Order is being prepared, not yet out for delivery
+            return LocaleKeys.stepPreparing.tr(); // "Preparing your order" / "جاري تحضير طلبك"
+          } else if (status == 'shipped') {
+            // Order is out for delivery - this is the active step
+            return LocaleKeys.stepOutForDeliveryActive.tr(); // "Out for delivery" / "الطلب في الطريق"
+          } else if (status == 'completed') {
+            // Order was delivered, this step is complete
+            return LocaleKeys.stepCompleted.tr(); // "Completed" / "تم الإنجاز"
+          } else {
+            return LocaleKeys.stepWaiting.tr(); // "Waiting" / "في الانتظار"
+          }
+        case 2: // Step 3: Delivered
+          if (status == 'completed') {
+            // Order successfully delivered
+            return LocaleKeys.stepDeliveredSuccess.tr(); // "Delivered successfully" / "تم التوصيل بنجاح"
+          } else if (status == 'shipped') {
+            // Order is on the way, not yet delivered
+            return LocaleKeys.stepOnTheWay.tr(); // "On the way to you" / "في الطريق إليك"
+          } else if (status == 'processing') {
+            // Order is still being prepared
+            return LocaleKeys.stepWaiting.tr(); // "Waiting" / "في الانتظار"
+          } else {
+            return LocaleKeys.stepSoon.tr(); // "Soon" / "قريباً"
+          }
+        default:
+          return LocaleKeys.stepSoon.tr();
+      }
     }
 
-    // Stepper data for the order tracking steps
+    // Stepper data for the order tracking steps with professional text synced to status
     List<Map<String, dynamic>> stepData = [
       {
+        // Step 1: Order Received - Always completed when order exists
         'title': LocaleKeys.stepReceivedTitle.tr(),
-        'subtitle': orderStatus == 'processing'
-            ? LocaleKeys.stepInProgress.tr() // "In Progress" for processing
-            : orderStatus == 'shipped'
-            ? LocaleKeys.stepSoon.tr() // "Soon" for shipped
-            : LocaleKeys.stepReceivedContent.tr(), // Default text for other statuses
+        'subtitle': _getStepSubtitle(0, orderStatus),
         'content': LocaleKeys.stepReceivedContent.tr(),
         'isCompleted': orderStatus == 'processing' || orderStatus == 'completed' || orderStatus == 'shipped',
       },
       {
+        // Step 2: Out for Delivery - Completed when shipped or delivered
         'title': LocaleKeys.stepOutForDeliveryTitle.tr(),
-        'subtitle': orderStatus == 'shipped'
-            ? LocaleKeys.stepInProgress.tr() // "In Progress" for shipped
-            : orderStatus == 'processing'
-            ? LocaleKeys.stepSoon.tr() // "Soon" for processing
-            : LocaleKeys.stepOutForDeliveryContent.tr(), // Default text for other statuses
+        'subtitle': _getStepSubtitle(1, orderStatus),
         'content': LocaleKeys.stepOutForDeliveryContent.tr(),
         'isCompleted': orderStatus == 'shipped' || orderStatus == 'completed',
       },
       {
+        // Step 3: Delivered - Only completed when order is delivered
         'title': LocaleKeys.stepDeliveredTitle.tr(),
-        'subtitle': orderStatus == 'completed'
-            ? LocaleKeys.stepInProgress.tr() // "In Progress" for completed
-            : orderStatus == 'shipped'
-            ? LocaleKeys.stepSoon.tr() // "Soon" for shipped
-            : LocaleKeys.stepDeliveredContent.tr(), // Default text for other statuses
+        'subtitle': _getStepSubtitle(2, orderStatus),
         'content': LocaleKeys.stepDeliveredContent.tr(),
         'isCompleted': orderStatus == 'completed',
       },

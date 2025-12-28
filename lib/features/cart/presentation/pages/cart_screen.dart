@@ -1,21 +1,21 @@
-import 'package:freshBakes/features/home/presentation/manager/home_cubit.dart';
+import 'package:FreshBite/features/home/presentation/manager/home_cubit.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:freshBakes/core/utils/app_colors.dart';
-import 'package:freshBakes/features/addresses/presentation/manager/addresses_cubit.dart';
-import 'package:freshBakes/features/addresses/presentation/widgets/add_new_address_bottom_sheet.dart';
-import 'package:freshBakes/features/cart/presentation/manager/cart_cubit.dart';
-import 'package:freshBakes/features/cart/presentation/widgets/cart_address_widget.dart';
-import 'package:freshBakes/features/cart/presentation/widgets/cart_item_widget.dart';
-import 'package:freshBakes/features/cart/presentation/widgets/cart_summary_widget.dart';
-import 'package:freshBakes/features/cart/presentation/widgets/empty_cart_wdiget.dart';
-import 'package:freshBakes/features/home_layout/presentation/manager/home_layout_cubit.dart';
-import 'package:freshBakes/features/profile/presentation/manager/profile_cubit.dart';
-import 'package:freshBakes/generated/locale_keys.g.dart';
-import 'package:freshBakes/injection_container.dart';
-import 'package:freshBakes/shared_widgets/buttons/elevated_btn_widget.dart';
-import 'package:freshBakes/shared_widgets/custom_app_bar/custom_app_bar.dart';
+import 'package:FreshBite/core/utils/app_colors.dart';
+import 'package:FreshBite/features/addresses/presentation/manager/addresses_cubit.dart';
+import 'package:FreshBite/features/addresses/presentation/widgets/add_new_address_bottom_sheet.dart';
+import 'package:FreshBite/features/cart/presentation/manager/cart_cubit.dart';
+import 'package:FreshBite/features/cart/presentation/widgets/cart_address_widget.dart';
+import 'package:FreshBite/features/cart/presentation/widgets/cart_item_widget.dart';
+import 'package:FreshBite/features/cart/presentation/widgets/cart_summary_widget.dart';
+import 'package:FreshBite/features/cart/presentation/widgets/empty_cart_wdiget.dart';
+import 'package:FreshBite/features/home_layout/presentation/manager/home_layout_cubit.dart';
+import 'package:FreshBite/features/profile/presentation/manager/profile_cubit.dart';
+import 'package:FreshBite/generated/locale_keys.g.dart';
+import 'package:FreshBite/injection_container.dart';
+import 'package:FreshBite/shared_widgets/buttons/elevated_btn_widget.dart';
+import 'package:FreshBite/shared_widgets/custom_app_bar/custom_app_bar.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class CartScreen extends StatefulWidget {
@@ -80,14 +80,12 @@ class _CartScreenState extends State<CartScreen> {
                   return Center(child: CircularProgressIndicator(color: AppColors.mainColor));
                 }
 
-                // Safe handling of the default address
-                final defaultAddress = addresses.isEmpty
+                 final defaultAddress = addresses.isEmpty
                     ? null
                     : addresses.firstWhere(
                       (address) => address.isDefault == 1,
                   orElse: () =>   addresses.first,
-           // Return null if no default address is found
-                );
+                 );
 
 
 

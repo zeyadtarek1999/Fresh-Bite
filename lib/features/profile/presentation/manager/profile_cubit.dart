@@ -2,21 +2,21 @@ import 'dart:io';
 import 'package:bloc/bloc.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:freshBakes/app.dart';
-import 'package:freshBakes/config/routes/app_routes.dart';
-import 'package:freshBakes/core/app_constants/local_cache_keys.dart';
-import 'package:freshBakes/core/enum/alert_enum.dart';
-import 'package:freshBakes/core/helpers/shared_prefrences.dart';
-import 'package:freshBakes/core/services/alert_service.dart';
-import 'package:freshBakes/features/profile/domain/entities/profile_entity.dart';
-import 'package:freshBakes/features/profile/domain/entities/terms_entity.dart';
-import 'package:freshBakes/features/profile/domain/use_cases/change_pass_uc.dart';
-import 'package:freshBakes/features/profile/domain/use_cases/get_profile_uc.dart';
-import 'package:freshBakes/features/profile/domain/use_cases/get_terms_and_condition_uc.dart';
-import 'package:freshBakes/features/profile/domain/use_cases/log_out_uc.dart';
-import 'package:freshBakes/features/profile/domain/use_cases/update_profile_uc.dart';
-import 'package:freshBakes/generated/locale_keys.g.dart';
-import 'package:freshBakes/injection_container.dart';
+import 'package:FreshBite/app.dart';
+import 'package:FreshBite/config/routes/app_routes.dart';
+import 'package:FreshBite/core/app_constants/local_cache_keys.dart';
+import 'package:FreshBite/core/enum/alert_enum.dart';
+import 'package:FreshBite/core/helpers/shared_prefrences.dart';
+import 'package:FreshBite/core/services/alert_service.dart';
+import 'package:FreshBite/features/profile/domain/entities/profile_entity.dart';
+import 'package:FreshBite/features/profile/domain/entities/terms_entity.dart';
+import 'package:FreshBite/features/profile/domain/use_cases/change_pass_uc.dart';
+import 'package:FreshBite/features/profile/domain/use_cases/get_profile_uc.dart';
+import 'package:FreshBite/features/profile/domain/use_cases/get_terms_and_condition_uc.dart';
+import 'package:FreshBite/features/profile/domain/use_cases/log_out_uc.dart';
+import 'package:FreshBite/features/profile/domain/use_cases/update_profile_uc.dart';
+import 'package:FreshBite/generated/locale_keys.g.dart';
+import 'package:FreshBite/injection_container.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 
@@ -76,7 +76,7 @@ class ProfileCubit extends Cubit<ProfileState> {
       print("Permission granted.");
 
       // Emit loading state for image picking
-      emit(ProfileImagePicking());
+      if (!isClosed) emit(ProfileImagePicking());
 
       try {
         print("Attempting to pick image from gallery...");
@@ -86,49 +86,49 @@ class ProfileCubit extends Cubit<ProfileState> {
         if (pickedFile != null) {
           print("Image picked successfully: ${pickedFile.path}");
           _selectedImage = File(pickedFile.path);
-          emit(ProfileImagePicked(_selectedImage!));
+          if (!isClosed) emit(ProfileImagePicked(_selectedImage!));
         } else {
           print("No image selected.");
-          emit(ProfileImagePickError('No image selected.'));
+          if (!isClosed) emit(ProfileImagePickError('No image selected.'));
         }
       } catch (e) {
         print("Error while picking image: $e");
-        emit(ProfileImagePickError(e.toString()));
+        if (!isClosed) emit(ProfileImagePickError(e.toString()));
       }
     } else {
       print("Permission denied to access gallery.");
 
-      emit(ProfileImagePickError('Permission denied to access gallery.'));
+      if (!isClosed) emit(ProfileImagePickError('Permission denied to access gallery.'));
     }
   }
 
   /// Function to reset the image (clear the selected image)
   void clearSelectedImage() {
     _selectedImage = null;
-    emit(ProfileImageCleared());
+    if (!isClosed) emit(ProfileImageCleared());
   }
 
   /// Toggle for password visibility
   void togglePasswordVisibility() {
     isPasswordVisible = !isPasswordVisible;
-    emit(ProfilePasswordVisibilityChanged());
+    if (!isClosed) emit(ProfilePasswordVisibilityChanged());
   }
 
   /// Toggle for confirm password visibility
   void toggleConfirmPasswordVisibility() {
     isConfirmPasswordVisible = !isConfirmPasswordVisible;
-    emit(ProfilePasswordVisibilityChanged());
+    if (!isClosed) emit(ProfilePasswordVisibilityChanged());
   }
 
   /// Toggle for new password visibility
   void toggleNewPasswordVisibility() {
     isNewPasswordVisible = !isNewPasswordVisible;
-    emit(ProfilePasswordVisibilityChanged());
+    if (!isClosed) emit(ProfilePasswordVisibilityChanged());
   }
 
   /// Logout function
   Future<void> logout(BuildContext context) async {
-    emit(ProfileLoading());
+    if (!isClosed) emit(ProfileLoading());
 
     try {
       final logoutMessage = await logOutUseCase.execute();
@@ -141,31 +141,32 @@ class ProfileCubit extends Cubit<ProfileState> {
 
       print(logoutMessage);
 
-      Navigator.pushNamedAndRemoveUntil(
-        context,
-        AppRoutes.onBoardingScreen,
-            (route) => false,
-      );
-      getIt<AlertService>().showAlert(
-        context: context,
-        title: LocaleKeys.success.tr(),
-        subtitle: logoutMessage,
-        status: AlertStatus.success,
-      );
-      emit(ProfileSuccess(message: logoutMessage));
+      if (!isClosed) emit(ProfileSuccess(message: logoutMessage));
+
+      if (context.mounted) {
+        Navigator.pushNamedAndRemoveUntil(
+          context,
+          AppRoutes.onBoardingScreen,
+              (route) => false,
+        );
+      }
     } catch (e) {
-      emit(ProfileError(message: e.toString()));
-      getIt<AlertService>().showAlert(
-        context: navigatorKey.currentState!.context,
-        title:  LocaleKeys.error.tr(),
-        subtitle: e.toString(),
-        status: AlertStatus.error,
-      );
+      if (!isClosed) emit(ProfileError(message: e.toString()));
+      
+      final currentContext = navigatorKey.currentContext;
+      if (currentContext != null && currentContext.mounted) {
+        getIt<AlertService>().showAlert(
+          context: currentContext,
+          title:  LocaleKeys.error.tr(),
+          subtitle: e.toString(),
+          status: AlertStatus.error,
+        );
+      }
     }
   }
 
   Future<void> loadProfile() async {
-    emit(ProfileLoading());
+    if (!isClosed) emit(ProfileLoading());
 
     try {
       final profile = await getProfileUseCase.execute();
@@ -176,16 +177,16 @@ class ProfileCubit extends Cubit<ProfileState> {
       phoneController.text = profile.phone;
       emailController.text = profile.email;
 
-      emit(ProfileLoaded(profile: profile));
+      if (!isClosed) emit(ProfileLoaded(profile: profile));
     } catch (e) {
-      emit(ProfileError(message: e.toString()));
+      if (!isClosed) emit(ProfileError(message: e.toString()));
     }
   }
 
   Future<void> updateProfile(Map<String, dynamic> updatedData,
       BuildContext context) async {
     try {
-      emit(ProfileLoading());
+      if (!isClosed) emit(ProfileLoading());
       await updateProfileUseCase.execute(updatedData);
       await loadProfile();
       getIt<AlertService>().showAlert(
@@ -194,9 +195,9 @@ class ProfileCubit extends Cubit<ProfileState> {
         subtitle: LocaleKeys.profileUpdatedSuccess.tr(),
         status: AlertStatus.success,
       );
-      emit(ProfileUpdated());
+      if (!isClosed) emit(ProfileUpdated());
     } catch (e) {
-      emit(ProfileError(message: e.toString()));
+      if (!isClosed) emit(ProfileError(message: e.toString()));
       getIt<AlertService>().showAlert(
         context: context,
         title: LocaleKeys.error.tr(),
@@ -209,7 +210,7 @@ class ProfileCubit extends Cubit<ProfileState> {
   Future<void> changePassword(Map<String, dynamic> passwordData,
       BuildContext context) async {
     try {
-      emit(ProfileLoading());
+      if (!isClosed) emit(ProfileLoading());
 
       // Check if any password field is not empty, only proceed if the password fields are edited
       final isPasswordEdited =
@@ -226,7 +227,7 @@ class ProfileCubit extends Cubit<ProfileState> {
             subtitle: LocaleKeys.passwordLengthError.tr(), // Localization for error
             status: AlertStatus.error,
           );
-          emit(ProfileError(message: LocaleKeys.passwordLengthError.tr())); // Localize the message
+          if (!isClosed) emit(ProfileError(message: LocaleKeys.passwordLengthError.tr())); // Localize the message
           clearPasswordControllers();
           return;
         }
@@ -239,7 +240,7 @@ class ProfileCubit extends Cubit<ProfileState> {
             subtitle: LocaleKeys.passwordMismatch.tr(),
             status: AlertStatus.error,
           );
-          emit(ProfileError(message: LocaleKeys.passwordMismatch.tr())); // Localized mismatch message
+          if (!isClosed) emit(ProfileError(message: LocaleKeys.passwordMismatch.tr())); // Localized mismatch message
           clearPasswordControllers();
           return;
         }
@@ -255,15 +256,15 @@ class ProfileCubit extends Cubit<ProfileState> {
         );
 
         clearPasswordControllers();
-        emit(ProfileUpdated());
+        if (!isClosed) emit(ProfileUpdated());
       } else {
         // If password fields are not edited, skip password change
-        emit(ProfileError(message: LocaleKeys.passwordNotEdited.tr()));
+        if (!isClosed) emit(ProfileError(message: LocaleKeys.passwordNotEdited.tr()));
         clearPasswordControllers();
         return;
       }
     } catch (e) {
-      emit(ProfileError(message: e.toString()));
+      if (!isClosed) emit(ProfileError(message: e.toString()));
 
       getIt<AlertService>().showAlert(
         context: context,
@@ -278,13 +279,13 @@ class ProfileCubit extends Cubit<ProfileState> {
 
 
   Future<void> loadTerms(String locale) async {
-    emit(TermsLoading());
+    if (!isClosed) emit(TermsLoading());
 
     try {
       final terms = await getTermsAndConditionsUseCase(locale);
-      emit(TermsLoaded(terms));
+      if (!isClosed) emit(TermsLoaded(terms));
     } catch (e) {
-      emit(TermsError(e.toString()));
+      if (!isClosed) emit(TermsError(e.toString()));
     }
   }
 

@@ -8,7 +8,7 @@ class OrderDetailsCubit extends Cubit<OrderDetailsState> {
 
   void loadOrderDetails() async {
     try {
-      emit(OrderDetailsLoading());
+      if (!isClosed) emit(OrderDetailsLoading());
 
       // Simulating data fetching from an API or local source
       final orderDetails = OrderDetails(
@@ -29,9 +29,9 @@ class OrderDetailsCubit extends Cubit<OrderDetailsState> {
         deliveryCost: 10.0,
       );
 
-      emit(OrderDetailsLoaded(orderDetails: orderDetails));
+      if (!isClosed) emit(OrderDetailsLoaded(orderDetails: orderDetails));
     } catch (e) {
-      emit(OrderDetailsError(error: e.toString()));
+      if (!isClosed) emit(OrderDetailsError(error: e.toString()));
     }
   }
 }

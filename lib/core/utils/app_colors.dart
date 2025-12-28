@@ -8,6 +8,8 @@ class AppColors {
   static Color error = const Color(0xffC72727);
   static Color stroke = const Color(0xff838282);
   static Color dividerColor = const Color(0xffFFF9E8);
+  static Color selectedColor = const Color(0xFFBC8B09);
+  static Color backgroundContainer = const Color(0xFFFFE8A9);
 
   static Color red = const Color(0xffD42A0F);
   static Color green = const Color(0xff39A238);

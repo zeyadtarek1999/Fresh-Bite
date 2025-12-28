@@ -1,4 +1,4 @@
-import 'package:freshBakes/features/addresses/domain/entities/city_entity.dart';
+import 'package:FreshBite/features/addresses/domain/entities/city_entity.dart';
 
 class CityAddressModel extends CityAddressEntity {
   CityAddressModel({

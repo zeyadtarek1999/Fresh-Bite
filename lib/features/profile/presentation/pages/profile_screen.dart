@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:freshBakes/config/routes/app_routes.dart';
-import 'package:freshBakes/core/services/url_launcher_service.dart';
-import 'package:freshBakes/core/utils/app_colors.dart';
-import 'package:freshBakes/gen/assets.gen.dart';
-import 'package:freshBakes/generated/locale_keys.g.dart';
-import 'package:freshBakes/injection_container.dart';
+import 'package:FreshBite/config/routes/app_routes.dart';
+import 'package:FreshBite/core/services/url_launcher_service.dart';
+import 'package:FreshBite/core/utils/app_colors.dart';
+import 'package:FreshBite/gen/assets.gen.dart';
+import 'package:FreshBite/generated/locale_keys.g.dart';
+import 'package:FreshBite/injection_container.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:easy_localization/easy_localization.dart';
 
+import '../../../home/presentation/manager/home_cubit.dart';
 import '../../../home_layout/presentation/manager/home_layout_cubit.dart';
 import '../manager/profile_cubit.dart';
 import '../../../../shared_widgets/custom_app_bar/custom_app_bar.dart';
@@ -65,13 +66,17 @@ class ProfileScreen extends StatelessWidget {
                       ProfileOption(
                         title: LocaleKeys.customerService.tr(),
                         onTap: () {
+                          // Get customer service number from settings
+                          final homeCubit = context.read<HomeCubit>();
+                          final customerServiceNumber = homeCubit.settingsEntity?.customerServiceNumber ?? "01227165958";
+                          
                           showDialog(
                             context: context,
                             builder: (context) {
                               return CallCenterPopup(
                                 onContinue: () {
                                   Navigator.pop(context);
-                                  _urlLauncherService.launchPhoneCall("+20 11 44012080");
+                                  _urlLauncherService.launchPhoneCall("+20 $customerServiceNumber");
                                 },
                                 onCancel: () {
                                   Navigator.pop(context);

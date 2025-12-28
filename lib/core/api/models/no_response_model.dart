@@ -1,4 +1,4 @@
-import 'package:freshBakes/core/api/entities/no_response_entity.dart';
+import 'package:FreshBite/core/api/entities/no_response_entity.dart';
 
 class NoResponseModel extends NoResponseEntity {
   NoResponseModel({required super.message});

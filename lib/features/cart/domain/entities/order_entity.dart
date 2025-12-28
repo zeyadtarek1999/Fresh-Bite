@@ -1,4 +1,4 @@
-import 'package:freshBakes/features/cart/data/models/order_model.dart';
+import 'package:FreshBite/features/cart/data/models/order_model.dart';
 
 class OrderEntity {
   final int id;

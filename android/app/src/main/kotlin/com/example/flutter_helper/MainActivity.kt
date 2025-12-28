@@ -1,4 +1,4 @@
-package com.digitalChoice.freshBakes
+package com.digitalChoice.FreshBite
 
 import io.flutter.embedding.android.FlutterActivity
 

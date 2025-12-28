@@ -1,12 +1,13 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:freshBakes/config/themes/app_theme.dart';
+import 'package:FreshBite/config/themes/app_theme.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import 'package:freshBakes/config/routes/app_routes.dart';
+import 'package:FreshBite/config/routes/app_routes.dart';
 import 'dart:ui' as ui;
 
 import 'core/utils/text_direction.dart';
+import 'package:FreshBite/generated/locale_keys.g.dart';
 
 /// Global navigator key
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
@@ -25,7 +26,7 @@ class MyApp extends StatelessWidget {
         builder: (_, child) {
           return MaterialApp(
             theme: appTheme(),
-            navigatorKey: navigatorKey, // Ensure navigatorKey is passed
+            navigatorKey: navigatorKey,
             localizationsDelegates: context.localizationDelegates,
             supportedLocales: context.supportedLocales,
             locale: context.locale,

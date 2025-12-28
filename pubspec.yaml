@@ -1,4 +1,4 @@
-name: freshBakes
+name: FreshBite
 description: "A new Flutter project."
 version: 3.0.0+3
 
@@ -17,6 +17,8 @@ dependencies:
   internet_connection_checker: ^1.0.0+1
   get_it: ^7.7.0
   dartz: ^0.10.1
+  carousel_slider: ^5.1.1
+
   flutter_svg: ^2.0.10+1
   flutter_screenutil: ^5.9.1
   sqflite: ^2.3.3+1
@@ -37,6 +39,7 @@ dependencies:
   image_picker: ^1.0.3
   flutter_widget_from_html: ^0.16.0
   badges: ^3.1.2
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

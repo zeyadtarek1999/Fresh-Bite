@@ -1,14 +1,14 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:freshBakes/core/utils/app_colors.dart';
-import 'package:freshBakes/gen/assets.gen.dart';
-import 'package:freshBakes/generated/locale_keys.g.dart';
-import 'package:freshBakes/shared_widgets/cached_network_image_widget.dart';
+import 'package:FreshBite/core/utils/app_colors.dart';
+import 'package:FreshBite/gen/assets.gen.dart';
+import 'package:FreshBite/generated/locale_keys.g.dart';
+import 'package:FreshBite/shared_widgets/cached_network_image_widget.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../manager/order_details_cubit.dart';
-import 'package:freshBakes/features/cart/domain/entities/order_entity.dart';
+import 'package:FreshBite/features/cart/domain/entities/order_entity.dart';
 
 import 'package:intl/intl.dart';
 
@@ -20,7 +20,8 @@ class OrdersPlacedSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Get the current date and time
-    String formattedTime = DateFormat('h:mm a').format(DateTime.now()); // Get current time in "09:41 م" format
+    String formattedTime = DateFormat('h:mm a').format(DateTime.parse(orderDetails.createdAt));
+    final formattedDate = DateFormat('dd/MM/yyyy').format(DateTime.parse(orderDetails.createdAt));
 
     return Container(
       padding: EdgeInsets.all(12.w),
@@ -47,11 +48,14 @@ class OrdersPlacedSection extends StatelessWidget {
               Assets.icons.clock.svg(width: 20.w, height: 20.h),
               SizedBox(width: 8.w),
               Text(
-                  LocaleKeys.today.tr(),                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                formattedDate,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: Colors.grey,
+                  fontWeight: FontWeight.w300,
                   fontSize: 14.sp,
                 ),
               ),
+
               SizedBox(width: 8.w),
               Assets.icons.dividerVertical.svg(),
               SizedBox(width: 8.w),

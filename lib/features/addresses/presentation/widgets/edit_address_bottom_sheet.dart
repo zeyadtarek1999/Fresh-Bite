@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:freshBakes/features/addresses/domain/entities/user_address_entity.dart';
-import 'package:freshBakes/features/addresses/presentation/manager/addresses_cubit.dart';
-import 'package:freshBakes/injection_container.dart';
+import 'package:FreshBite/features/addresses/domain/entities/user_address_entity.dart';
+import 'package:FreshBite/features/addresses/presentation/manager/addresses_cubit.dart';
+import 'package:FreshBite/injection_container.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../core/utils/app_colors.dart';
 

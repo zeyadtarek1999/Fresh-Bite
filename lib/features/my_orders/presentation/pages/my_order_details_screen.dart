@@ -1,17 +1,17 @@
-import 'package:freshBakes/features/my_orders/domain/entities/orders_entity.dart';
-import 'package:freshBakes/features/my_orders/presentation/widgets/my_order_placed_section.dart';
-import 'package:freshBakes/features/my_orders/presentation/widgets/my_order_tracking_details.dart';
- import 'package:freshBakes/features/order_details/presentation/widgets/order_address_delivery_details.dart';
-import 'package:freshBakes/features/order_details/presentation/widgets/order_details_summary.dart';
+import 'package:FreshBite/features/my_orders/domain/entities/orders_entity.dart';
+import 'package:FreshBite/features/my_orders/presentation/widgets/my_order_placed_section.dart';
+import 'package:FreshBite/features/my_orders/presentation/widgets/my_order_tracking_details.dart';
+ import 'package:FreshBite/features/order_details/presentation/widgets/order_address_delivery_details.dart';
+import 'package:FreshBite/features/order_details/presentation/widgets/order_details_summary.dart';
  import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:freshBakes/core/utils/app_colors.dart';
-import 'package:freshBakes/gen/assets.gen.dart';
+import 'package:FreshBite/core/utils/app_colors.dart';
+import 'package:FreshBite/gen/assets.gen.dart';
 
-import 'package:freshBakes/shared_widgets/custom_app_bar/custom_app_bar.dart';
+import 'package:FreshBite/shared_widgets/custom_app_bar/custom_app_bar.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:freshBakes/generated/locale_keys.g.dart';
+import 'package:FreshBite/generated/locale_keys.g.dart';
 
 
 

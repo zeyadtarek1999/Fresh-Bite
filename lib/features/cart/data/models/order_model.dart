@@ -1,4 +1,4 @@
-import 'package:freshBakes/features/cart/domain/entities/order_entity.dart';
+import 'package:FreshBite/features/cart/domain/entities/order_entity.dart';
 
 
 class OrderModel extends OrderEntity {

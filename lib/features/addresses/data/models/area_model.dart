@@ -1,4 +1,4 @@
-import 'package:freshBakes/features/addresses/domain/entities/area_entity.dart';
+import 'package:FreshBite/features/addresses/domain/entities/area_entity.dart';
 
 class AreaAddressModel extends AreaAddressEntity {
   AreaAddressModel({

@@ -1,0 +1,20 @@
+{
+  "buildFiles": [
+    "/Users/zeyad/Downloads/flutter 3/packages/flutter_tools/gradle/src/main/groovy/CMakeLists.txt"
+  ],
+  "cleanCommandsComponents": [
+    [
+      "/Users/zeyad/Library/Android/sdk/cmake/3.22.1/bin/ninja",
+      "-C",
+      "/Users/zeyad/StudioProjects/Fresh-Bite/android/app/.cxx/Debug/543b3j3w/armeabi-v7a",
+      "clean"
+    ]
+  ],
+  "buildTargetsCommandComponents": [
+    "/Users/zeyad/Library/Android/sdk/cmake/3.22.1/bin/ninja",
+    "-C",
+    "/Users/zeyad/StudioProjects/Fresh-Bite/android/app/.cxx/Debug/543b3j3w/armeabi-v7a",
+    "{LIST_OF_TARGETS_TO_BUILD}"
+  ],
+  "libraries": {}
+}

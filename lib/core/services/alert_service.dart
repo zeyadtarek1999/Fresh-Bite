@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:freshBakes/core/enum/alert_enum.dart';
-import 'package:freshBakes/gen/assets.gen.dart';
-import 'package:freshBakes/shared_widgets/custom_text.dart';
+import 'package:FreshBite/core/enum/alert_enum.dart';
+import 'package:FreshBite/gen/assets.gen.dart';
+import 'package:FreshBite/shared_widgets/custom_text.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import '../utils/app_colors.dart';

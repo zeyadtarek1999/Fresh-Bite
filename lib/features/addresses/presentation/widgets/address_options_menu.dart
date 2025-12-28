@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:freshBakes/core/utils/app_colors.dart';
-import 'package:freshBakes/features/addresses/domain/entities/user_address_entity.dart';
-import 'package:freshBakes/features/addresses/presentation/manager/addresses_cubit.dart';
-import 'package:freshBakes/generated/locale_keys.g.dart';
+import 'package:FreshBite/core/utils/app_colors.dart';
+import 'package:FreshBite/features/addresses/domain/entities/user_address_entity.dart';
+import 'package:FreshBite/features/addresses/presentation/manager/addresses_cubit.dart';
+import 'package:FreshBite/generated/locale_keys.g.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:easy_localization/easy_localization.dart';
 import '../widgets/edit_address_bottom_sheet.dart';
-import 'package:freshBakes/config/routes/app_routes.dart';
+import 'package:FreshBite/config/routes/app_routes.dart';
 
 class AddressOptionsMenu extends StatelessWidget {
   final UserAddressEntity address;
@@ -25,7 +25,7 @@ class AddressOptionsMenu extends StatelessWidget {
       icon: Icon(Icons.more_vert, color: AppColors.stroke),
       onSelected: (value) {
         if (value == 'edit') {
-          _navigateToEditAddressScreen(context); // Navigate to edit address screen
+          _navigateToEditAddressScreen(context);
         } else if (value == 'set_primary') {
           _setPrimaryAddress(context);
         } else if (value == 'delete') {
@@ -78,26 +78,25 @@ class AddressOptionsMenu extends StatelessWidget {
   }
 
   void _navigateToEditAddressScreen(BuildContext context) {
-    // Navigate to the EditAddressScreen and pass the selected address
     Navigator.pushNamed(
       context,
-      AppRoutes.editAddressScreen, // Make sure this route is added in your AppRoutes
-      arguments: address, // Pass the address to the screen
+      AppRoutes.editAddressScreen,
+      arguments: address,
     );
   }
 
   void _setPrimaryAddress(BuildContext context) {
     context.read<AddressesCubit>().patchAddress(
-      addressId: address.id ?? 0, // Handle nullable address.id
-      cityId: address.street?.area?.city?.id ?? 0, // Handle nullable city.id
-      areaId: address.street?.area?.id ?? 0, // Handle nullable area.id
-      streetId: address.street?.id ?? 0, // Handle nullable street.id
-      fullAddress: address.fullAddress ?? '', // Handle nullable fullAddress
-      buildingNumber: address.buildingNumber ?? '', // Handle nullable buildingNumber
-      floor: address.floor ?? '', // Handle nullable floor
-      apartmentNumber: address.apartmentNumber ?? '', // Handle nullable apartmentNumber
-      lat: double.tryParse(address.lat?.toString() ?? '') ?? 0.0, // Ensure lat is parsed as String
-      long: double.tryParse(address.long?.toString() ?? '') ?? 0.0, // Ensure long is parsed as String
+      addressId: address.id ?? 0,
+      cityId: address.street?.area?.city?.id ?? 0,
+      areaId: address.street?.area?.id ?? 0,
+      streetId: address.street?.id ?? 0,
+      fullAddress: address.fullAddress ?? '',
+      buildingNumber: address.buildingNumber ?? '',
+      floor: address.floor ?? '',
+      apartmentNumber: address.apartmentNumber ?? '',
+      lat: double.tryParse(address.lat?.toString() ?? '') ?? 0.0,
+      long: double.tryParse(address.long?.toString() ?? '') ?? 0.0,
       isDefault: true,
       context: context,
     );

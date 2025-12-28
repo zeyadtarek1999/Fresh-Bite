@@ -1,6 +1,6 @@
 import 'dart:developer';
 
-import 'package:freshBakes/features/profile/domain/repositories/profile_repository.dart';
+import 'package:FreshBite/features/profile/domain/repositories/profile_repository.dart';
 
 class UpdateProfileUseCase {
   final ProfileRepository repository;

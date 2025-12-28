@@ -1,5 +1,5 @@
-import 'package:freshBakes/features/auth/register/domain/entities/user_entity.dart';
-import 'package:freshBakes/features/auth/register/domain/repositories/register_repository.dart';
+import 'package:FreshBite/features/auth/register/domain/entities/user_entity.dart';
+import 'package:FreshBite/features/auth/register/domain/repositories/register_repository.dart';
 
 class RegisterParams {
   final String name;

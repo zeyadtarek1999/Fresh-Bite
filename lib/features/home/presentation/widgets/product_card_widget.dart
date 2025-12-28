@@ -1,15 +1,15 @@
-import 'package:freshBakes/injection_container.dart';
+import 'package:FreshBite/injection_container.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:freshBakes/gen/assets.gen.dart';
-import 'package:freshBakes/generated/locale_keys.g.dart';
-import 'package:freshBakes/shared_widgets/buttons/custom_elevator_button_with_icon.dart';
-import 'package:freshBakes/shared_widgets/cached_network_image_widget.dart';
+import 'package:FreshBite/gen/assets.gen.dart';
+import 'package:FreshBite/generated/locale_keys.g.dart';
+import 'package:FreshBite/shared_widgets/buttons/custom_elevator_button_with_icon.dart';
+import 'package:FreshBite/shared_widgets/cached_network_image_widget.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:freshBakes/core/utils/app_colors.dart';
-import 'package:freshBakes/features/home/presentation/manager/home_cubit.dart';
-import 'package:freshBakes/features/home/domain/entities/products_entity.dart';
+import 'package:FreshBite/core/utils/app_colors.dart';
+import 'package:FreshBite/features/home/presentation/manager/home_cubit.dart';
+import 'package:FreshBite/features/home/domain/entities/products_entity.dart';
 
 class ProductCard extends StatelessWidget {
   final ProductEntity product;
@@ -62,7 +62,7 @@ class ProductCard extends StatelessWidget {
                 Text(
                   '5.0',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    fontSize: 12.sp,
+                    fontSize: 12.sp,color: Colors.grey,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -95,7 +95,7 @@ class ProductCard extends StatelessWidget {
                 '${product.price} ${LocaleKeys.currency.tr()}',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   fontSize: 12.sp,
-                  color: Colors.grey,
+                  color: Colors.black,
                 ),
                 textAlign: TextAlign.right,
               ),
@@ -149,10 +149,14 @@ class ProductCard extends StatelessWidget {
                     : () {
                   homeCubit.showTimeRestrictionDialog(context);
                 },
+
+
+
                 style: ElevatedButton.styleFrom(
                   backgroundColor: homeCubit.isOrderAllowed
                       ? AppColors.mainColor
                       : Colors.grey,
+
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(20.r),
                   ),

@@ -1,21 +1,21 @@
-import 'package:freshBakes/features/addresses/presentation/pages/add_address_screen.dart';
-import 'package:freshBakes/features/addresses/presentation/pages/address_map_screen.dart';
-import 'package:freshBakes/features/addresses/presentation/pages/addresses_screen.dart';
-import 'package:freshBakes/features/addresses/presentation/pages/edit_address_map_screen.dart';
-import 'package:freshBakes/features/addresses/presentation/pages/edit_address_screen.dart';
-import 'package:freshBakes/features/auth/forget_password/presentation/pages/change_pass_screen.dart';
-import 'package:freshBakes/features/auth/forget_password/presentation/pages/forget_pass_screen.dart';
-import 'package:freshBakes/features/auth/register/presentation/pages/register_screen.dart';
-import 'package:freshBakes/features/auth/sign_in/presentation/pages/sign_in_screen.dart';
-import 'package:freshBakes/features/cart/presentation/pages/cart_screen.dart';
-import 'package:freshBakes/features/home_layout/presentation/pages/home_layout.dart';
-import 'package:freshBakes/features/my_orders/presentation/pages/my_order_screen.dart';
-import 'package:freshBakes/features/on_boarding/presentation/pages/on_boarding_screen.dart';
+import 'package:FreshBite/features/addresses/presentation/pages/add_address_screen.dart';
+import 'package:FreshBite/features/addresses/presentation/pages/address_map_screen.dart';
+import 'package:FreshBite/features/addresses/presentation/pages/addresses_screen.dart';
+import 'package:FreshBite/features/addresses/presentation/pages/edit_address_map_screen.dart';
+import 'package:FreshBite/features/addresses/presentation/pages/edit_address_screen.dart';
+import 'package:FreshBite/features/auth/forget_password/presentation/pages/change_pass_screen.dart';
+import 'package:FreshBite/features/auth/forget_password/presentation/pages/forget_pass_screen.dart';
+import 'package:FreshBite/features/auth/register/presentation/pages/register_screen.dart';
+import 'package:FreshBite/features/auth/sign_in/presentation/pages/sign_in_screen.dart';
+import 'package:FreshBite/features/cart/presentation/pages/cart_screen.dart';
+import 'package:FreshBite/features/home_layout/presentation/pages/home_layout.dart';
+import 'package:FreshBite/features/my_orders/presentation/pages/my_order_screen.dart';
+import 'package:FreshBite/features/on_boarding/presentation/pages/on_boarding_screen.dart';
 
-import 'package:freshBakes/features/first_feature/presentation/screens/feature_screen.dart';
-import 'package:freshBakes/features/order_details/presentation/pages/order_details_screen.dart';
-import 'package:freshBakes/features/profile/presentation/pages/profile_page_screen.dart';
-import 'package:freshBakes/features/profile/presentation/pages/terms_and_conditions.dart';
+import 'package:FreshBite/features/first_feature/presentation/screens/feature_screen.dart';
+import 'package:FreshBite/features/order_details/presentation/pages/order_details_screen.dart';
+import 'package:FreshBite/features/profile/presentation/pages/profile_page_screen.dart';
+import 'package:FreshBite/features/profile/presentation/pages/terms_and_conditions.dart';
 
 class AppRoutes {
   static String homeScreenRoute = 'homeScreen';

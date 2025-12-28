@@ -1,7 +1,7 @@
 import 'dart:developer';
 
-import 'package:freshBakes/features/addresses/domain/entities/city_entity.dart';
-import 'package:freshBakes/features/addresses/domain/repositories/address_repository.dart';
+import 'package:FreshBite/features/addresses/domain/entities/city_entity.dart';
+import 'package:FreshBite/features/addresses/domain/repositories/address_repository.dart';
 
 class GetCitiesUseCase {
   final AddressRepository repository;

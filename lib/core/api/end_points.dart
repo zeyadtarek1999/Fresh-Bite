@@ -1,5 +1,5 @@
 class EndPoints {
-  static String baseUrl = 'https://beka.digitalchoice-eg.com/api/';
+  static String baseUrl = 'https://freshbites.digitalchoice-eg.com/api/';
 
 
 
@@ -32,6 +32,7 @@ class EndPoints {
   static String setting = 'settings';
 
 ///log out
+  ///
 
   static String logOut = 'logout';
 
@@ -85,6 +86,7 @@ class EndPoints {
 ///terms and conditions
 
   static String termsAndCondition = 'terms';
-
+/// product categories
+  static const String categoriesProduct = 'storefront/categories';
 
 }

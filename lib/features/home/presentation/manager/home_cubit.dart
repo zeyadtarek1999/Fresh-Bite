@@ -1,346 +1,385 @@
+// lib/features/home/presentation/manager/home_cubit.dart
 import 'dart:developer';
-
-import 'package:freshBakes/core/enum/alert_enum.dart';
-import 'package:freshBakes/core/services/alert_service.dart';
-import 'package:freshBakes/features/on_boarding/presentation/pages/on_boarding_screen.dart';
-import 'package:freshBakes/generated/locale_keys.g.dart';
 import 'package:bloc/bloc.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:freshBakes/app.dart';
-import 'package:freshBakes/core/helpers/cart_sql.dart';
-import 'package:freshBakes/core/helpers/shared_prefrences.dart';
-import 'package:freshBakes/core/utils/app_colors.dart';
-import 'package:freshBakes/features/addresses/domain/use_cases/get_user_address_uc.dart';
-import 'package:freshBakes/features/addresses/presentation/widgets/add_new_address_bottom_sheet.dart';
-import 'package:freshBakes/features/home/domain/entities/products_entity.dart';
-import 'package:freshBakes/features/home/domain/use_cases/get_products_uc.dart';
-import 'package:freshBakes/features/home/presentation/widgets/time_restriction_dialog_widget.dart';
-import 'package:freshBakes/features/on_boarding/domain/entities/setting_entity.dart';
-import 'package:freshBakes/injection_container.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:meta/meta.dart';
+
+import 'package:FreshBite/core/enum/alert_enum.dart';
+import 'package:FreshBite/core/helpers/cart_sql.dart';
+import 'package:FreshBite/core/helpers/shared_prefrences.dart';
+import 'package:FreshBite/core/utils/app_colors.dart';
+import 'package:FreshBite/features/addresses/domain/entities/user_address_entity.dart';
+import 'package:FreshBite/features/addresses/domain/use_cases/get_user_address_uc.dart';
+import 'package:FreshBite/features/addresses/presentation/widgets/add_new_address_bottom_sheet.dart';
+import 'package:FreshBite/features/home/domain/entities/category_entity.dart';
+import 'package:FreshBite/features/home/domain/entities/products_entity.dart';
+import 'package:FreshBite/features/home/domain/use_cases/get_categories_uc.dart';
+import 'package:FreshBite/features/home/domain/use_cases/get_products_uc.dart';
+import 'package:FreshBite/features/home/presentation/widgets/time_restriction_dialog_widget.dart';
+import 'package:FreshBite/features/on_boarding/domain/entities/setting_entity.dart';
+import 'package:FreshBite/features/on_boarding/presentation/pages/on_boarding_screen.dart';
+import 'package:FreshBite/generated/locale_keys.g.dart';
+import 'package:FreshBite/injection_container.dart';
 
 import '../../../../core/app_constants/local_cache_keys.dart';
-import '../../../addresses/domain/entities/user_address_entity.dart';
+import '../../../../core/services/alert_service.dart';
 import '../../../on_boarding/domain/use_cases/get_setting_data_uc.dart';
 
 part 'home_state.dart';
 
 class HomeCubit extends Cubit<HomeState> {
   final GetProductsUseCase getProductsUseCase;
+  final GetCategoriesUseCase getCategoriesUseCase;
   final GetUserAddressesUseCase getUserAddressesUseCase;
   final GetSettingsUseCase getSettingsUseCase;
 
   HomeCubit({
     required this.getProductsUseCase,
+    required this.getCategoriesUseCase,
     required this.getUserAddressesUseCase,
     required this.getSettingsUseCase,
   }) : super(HomeInitial());
 
   final CartDatabaseService cartDatabase = getIt<CartDatabaseService>();
 
+  // Data
+  List<CategoryEntityProduct> categories = [];
   List<CategoryWithProductsEntity> allProducts = [];
   List<UserAddressEntity> userAddresses = [];
 
-  Map<String, int> addedToCart = {};  // Store product ID and its quantity
+  // Filters/pagination
+  int currentPage = 1;
+  int pageSize = 20;
+  String searchQuery = '';
+  int? selectedCategoryId;
+
+  // Cart/flags
+  Map<String, int> addedToCart = {};
   bool isOrderAllowed = true;
+  int badgeCount = 0;
+  bool _hasShownAddressBottomSheet = false;
 
-  Future<void> fetchProducts() async {
-    emit(HomeLoading());
+  // Settings
+  SettingsEntity? settingsEntity;
 
+  // Init: settings -> time -> addresses -> categories -> products
+  Future<void> init(BuildContext context) async {
+    if (!isClosed) emit(HomeLoading());
+    await fetchSettingsInternal();
+    await checkOrderTimeInternal();
+    await fetchUserAddresses(context);
+    await fetchCategories();
+    
+    // Select the first category by default if categories exist
+    if (categories.isNotEmpty && selectedCategoryId == null) {
+      selectedCategoryId = categories.first.id;
+    }
+    
+    await fetchProducts(
+      page: 1, 
+      limit: pageSize, 
+      categoryId: selectedCategoryId?.toString(), 
+      search: ''
+    );
+    await updateCartBadgeCount();
+  }
+
+  // Categories
+  Future<void> fetchCategories() async {
     try {
-      final products = await getProductsUseCase.call();
-      allProducts = products;
+      categories = await getCategoriesUseCase.call();
 
-      await _checkCartForProducts(products);
-
-      emit(HomeLoaded(products));
-    } catch (e) {
-      emit(HomeError(e.toString()));
+      if (!isClosed) emit(HomeProductUpdated());
+    } catch (e, st) {
+      log('[HomeCubit] fetchCategories error: $e\n$st');
     }
   }
-int badgeCount =0;
-  Future<void> _checkCartForProducts(
-      List<CategoryWithProductsEntity> products) async {
-    final cartProducts = await cartDatabase.getAllCartProducts();
 
-    for (var category in products) {
-      for (var product in category.products) {
-        // Check if the product exists in the cart
-        final cartProduct = cartProducts.firstWhere(
-              (cartProduct) => cartProduct.id == product.id,
-         );
+// In lib/features/home/presentation/manager/home_cubit.dart
 
-        if (cartProduct != null) {
-          // If product is found, store its quantity
-          addedToCart[product.id.toString()] = cartProduct.quantity ?? 0;
+// Add fields
+  bool isLoadingMore = false;
+  bool hasMore = true;
+
+// Update selectCategory2 to reset paging before refetch
+  Future<void> selectCategory2(int? categoryId) async {
+    if (selectedCategoryId == categoryId || isClosed) return;
+    selectedCategoryId = categoryId;
+    currentPage = 1;
+    hasMore = true;
+
+    if (!isClosed) {
+      emit(HomeProductsLoading(selectedCategoryId: selectedCategoryId));
+    }
+
+    await fetchProducts(
+      page: currentPage,
+      limit: pageSize,
+      categoryId: selectedCategoryId?.toString(),
+      search: searchQuery,
+    );
+  }
+
+// In fetchProducts (initial/refresh), compute hasMore by the returned count
+  Future<void> fetchProducts({
+    int? page,
+    int? limit,
+    String? categoryId,
+    String? search,
+  }) async {
+    try {
+      final p = page ?? currentPage;
+      final l = limit ?? pageSize;
+      final cid = categoryId;
+      final q = search ?? searchQuery;
+
+      final products = await getProductsUseCase.call(
+        page: p,
+        limit: l,
+        categoryId: cid,
+        search: q,
+      );
+
+      allProducts = products;
+      currentPage = p;
+      pageSize = l;
+      searchQuery = q;
+
+      // infer hasMore from page size of current fetch (API also exposes next_page)
+      final fetchedCount = products.isNotEmpty ? products.first.products.length : 0;
+      hasMore = fetchedCount >= pageSize;
+
+      await _checkCartForProducts(products);
+      if (!isClosed) emit(HomeLoaded(allProducts, selectedCategoryId: selectedCategoryId));
+    } catch (e, st) {
+      log('[HomeCubit] fetchProducts error: $e\n$st');
+      if (!isClosed) emit(HomeError(e.toString()));
+    }
+  }
+
+// New: load next page and append
+  Future<void> loadMoreProducts() async {
+    if (isLoadingMore || !hasMore || isClosed) return;
+    isLoadingMore = true;
+    if (!isClosed) emit(HomeProductUpdated()); // re-render footer spinner
+
+    try {
+      final nextPage = currentPage + 1;
+      final more = await getProductsUseCase.call(
+        page: nextPage,
+        limit: pageSize,
+        categoryId: selectedCategoryId?.toString(),
+        search: searchQuery,
+      );
+
+      // Append into single “All” bucket (index 0) or initialize if empty
+      if (more.isNotEmpty) {
+        final added = more.first.products;
+        final addedCount = added.length;
+        hasMore = addedCount >= pageSize;
+
+        if (allProducts.isEmpty) {
+          allProducts = more;
+        } else if (allProducts.first.categoryId == more.first.categoryId) {
+          allProducts.first.products.addAll(added);
         } else {
-          // If the product is not in the cart, set the quantity to 0
+          // Fallback: merge into first group to keep flat grid consistent
+          allProducts.first.products.addAll(added);
+        }
+
+        currentPage = nextPage;
+      } else {
+        hasMore = false;
+      }
+
+      await _checkCartForProducts(allProducts);
+      isLoadingMore = false;
+      if (!isClosed) emit(HomeLoaded(allProducts, selectedCategoryId: selectedCategoryId));
+    } catch (e, st) {
+      isLoadingMore = false;
+      log('[HomeCubit] loadMoreProducts error: $e\n$st');
+      if (!isClosed) emit(HomeError(e.toString()));
+    }
+  }
+
+
+  Future<void> _checkCartForProducts(List<CategoryWithProductsEntity> products) async {
+    final cartProducts = await cartDatabase.getAllCartProducts();
+    for (final category in products) {
+      for (final product in category.products) {
+        final match = cartProducts.where((cp) => cp.id == product.id);
+        if (match.isNotEmpty) {
+          addedToCart[product.id.toString()] = match.first.quantity ?? 0;
+        } else {
           addedToCart[product.id.toString()] = 0;
         }
       }
     }
   }
 
-
-
-  // Method to increase the quantity of a product
+  // Cart operations
   void increaseQuantity(ProductEntity product) {
     final productId = product.id.toString();
-    final currentQuantity = addedToCart[productId] ?? 0;
-
-    // Increase quantity by 1
-    addedToCart[productId] = currentQuantity + 1;
-
-    // Update the cart database with the new quantity
-    cartDatabase.updateProductQuantity(product.id, currentQuantity + 1);
-      updateCartBadgeCount();
-
-    emit(HomeProductUpdated()); 
-  }
-  void increaseQuantityById(int productId) {
-    final currentQuantity = addedToCart[productId.toString()] ?? 0;
-
-    // Increase quantity by 1
-    addedToCart[productId.toString()] = currentQuantity + 1;
-
-    // Update the cart database with the new quantity
-    cartDatabase.updateProductQuantity(productId, currentQuantity + 1);
-
+    final current = addedToCart[productId] ?? 0;
+    addedToCart[productId] = current + 1;
+    cartDatabase.updateProductQuantity(product.id, current + 1);
     updateCartBadgeCount();
-
-    emit(HomeProductUpdated()); 
-  }
-  void decreaseQuantityById(int productId) {
-    final currentQuantity = addedToCart[productId.toString()] ?? 0;
-
-    if (currentQuantity > 1) {
-      // Decrease quantity by 1
-      addedToCart[productId.toString()] = currentQuantity - 1;
-
-      // Update the cart database with the new quantity
-      cartDatabase.updateProductQuantity(productId, currentQuantity - 1);
-
-    } else if (currentQuantity == 1) {
-      // If quantity is 1, remove the item from the cart
-      removeFromCartById(productId);
+    if (!isClosed) {
+      emit(HomeProductUpdated());
     }
-
-    updateCartBadgeCount();
-
-    emit(HomeProductUpdated()); 
   }
 
-  // Method to decrease the quantity of a product
   void decreaseQuantity(ProductEntity product) {
     final productId = product.id.toString();
-    final currentQuantity = addedToCart[productId] ?? 0;
-
-     if (currentQuantity > 1) {
-      addedToCart[productId] = currentQuantity - 1;
-        updateCartBadgeCount();
-
-       cartDatabase.updateProductQuantity(product.id, currentQuantity - 1);
-    } else if (currentQuantity == 1) {
-
+    final current = addedToCart[productId] ?? 0;
+    if (current > 1) {
+      addedToCart[productId] = current - 1;
+      cartDatabase.updateProductQuantity(product.id, current - 1);
+    } else if (current == 1) {
       removeFromCart(product);
     }
-
-    emit(HomeProductUpdated()); 
+    updateCartBadgeCount();
+    if (!isClosed) {
+      emit(HomeProductUpdated());
+    }
   }
 
-  // Method to remove a product from the cart
+  void increaseQuantityById(int productId) {
+    final current = addedToCart[productId.toString()] ?? 0;
+    addedToCart[productId.toString()] = current + 1;
+    cartDatabase.updateProductQuantity(productId, current + 1);
+    updateCartBadgeCount();
+    if (!isClosed) {
+      emit(HomeProductUpdated());
+    }
+  }
+
+  void decreaseQuantityById(int productId) {
+    final current = addedToCart[productId.toString()] ?? 0;
+    if (current > 1) {
+      addedToCart[productId.toString()] = current - 1;
+      cartDatabase.updateProductQuantity(productId, current - 1);
+    } else if (current == 1) {
+      removeFromCartById(productId);
+    }
+    updateCartBadgeCount();
+    if (!isClosed) {
+      emit(HomeProductUpdated());
+    }
+  }
+
+
   void removeFromCart(ProductEntity product) {
     final productId = product.id.toString();
-
-    // Remove the product from the map
     addedToCart.remove(productId);
-
-    // Remove the product from the cart database
     cartDatabase.deleteProduct(product.id);
     updateCartBadgeCount();
-
-    emit(HomeProductUpdated()); 
+    if (!isClosed) emit(HomeProductUpdated());
   }
+
   void removeFromCartById(int product) {
-    final productId = (product.toString());
-
-    // Remove the product from the map
+    final productId = product.toString();
     addedToCart.remove(productId);
-
-    // Remove the product from the cart database
     cartDatabase.deleteProduct(product);
     updateCartBadgeCount();
-
-    emit(HomeProductUpdated()); 
+    if (!isClosed) emit(HomeProductUpdated());
   }
+
   void clearCart() {
-    addedToCart.clear(); // Clear the map to remove all items
-    cartDatabase.clearCart(); // Assuming this method clears the cart database
+    addedToCart.clear();
+    cartDatabase.clearCart();
     updateCartBadgeCount();
-    emit(HomeProductUpdated()); 
+    if (!isClosed) emit(HomeProductUpdated());
   }
 
-  // Existing method to toggle product in the cart
   Future<void> toggleAddToCart(ProductEntity product, BuildContext context) async {
     final productId = product.id.toString();
-
     if (!isOrderAllowed) {
       showTimeRestrictionDialog(context);
       return;
     }
-
-    final currentQuantity = addedToCart[productId] ?? 0;
-
-    if (currentQuantity == 0) {
-      // If product is not in the cart, add it with quantity 1
+    final current = addedToCart[productId] ?? 0;
+    if (current == 0) {
       await cartDatabase.insertProduct(product);
-      addedToCart[productId] = 1; // Set the initial quantity to 1
+      addedToCart[productId] = 1;
     } else {
-      // If the product is already in the cart, update its quantity
-      await cartDatabase.insertProduct(product);  // This will update the quantity
-      addedToCart[productId] = currentQuantity + 1; // Increment quantity
+      await cartDatabase.insertProduct(product);
+      addedToCart[productId] = current + 1;
     }
-
-    // After updating the cart, update the badge count and UI state
     await updateCartBadgeCount();
-    emit(HomeProductUpdated());
+    if (!isClosed) emit(HomeProductUpdated());
   }
 
-
-
+  // Badge count
   Future<void> updateCartBadgeCount() async {
     final cartProducts = await cartDatabase.getAllCartProducts();
-
-    // Count unique products in the cart
-    int uniqueProductCount = cartProducts.length;
-
-    badgeCount = uniqueProductCount; // Update badge count to reflect the number of unique products
-    emit(HomeProductUpdated()); // Emit updated state to rebuild UI
+    badgeCount = cartProducts.length;
+    if (!isClosed) {
+      emit(HomeProductUpdated());
+    }
   }
 
 
-
-
-
+  // Time window
   Future<void> checkOrderTime() async {
     isOrderAllowed = await canPlaceOrder();
-    emit(HomeLoaded([]));
+    if (!isClosed) emit(HomeProductUpdated());
   }
-
-  String? dayStart;
-  String? dayEnd;
-  late DateTime startTime;
-  late DateTime endTime;
 
   Future<bool> canPlaceOrder() async {
     try {
-      // 🔹 Fetch time-only strings from cache (format expected: "HH:mm")
       final dayStartString = await getIt<CacheHelper>().getData(key: AppLocalCacheKey.dayStart);
       final dayEndString = await getIt<CacheHelper>().getData(key: AppLocalCacheKey.dayEnd);
+      if (dayStartString == null || dayEndString == null) return false;
 
-      if (dayStartString == null || dayEndString == null) {
-        log("⚠️ Missing time values: dayStart=$dayStartString, dayEnd=$dayEndString");
-        return false;
-      }
-
-      // 🔹 Parse time strings to DateTime objects (just hour and minute, dummy date)
-      final dayStartParts = dayStartString.split(":");
-      final dayEndParts = dayEndString.split(":");
-
-      final timeStart = DateTime(0, 1, 1, int.parse(dayStartParts[0]), int.parse(dayStartParts[1]));
-      final timeEnd = DateTime(0, 1, 1, int.parse(dayEndParts[0]), int.parse(dayEndParts[1]));
-
+      final startParts = dayStartString.split(':');
+      final endParts = dayEndString.split(':');
+      final timeStart = DateTime(0, 1, 1, int.parse(startParts[0]), int.parse(startParts[1]));
+      final timeEnd = DateTime(0, 1, 1, int.parse(endParts[0]), int.parse(endParts[1]));
       final now = DateTime.now();
-      log("🕐 Current time: $now");
 
-      // 🔹 Build today’s full start and end times
       final todayStart = _combineDateAndTime(now, timeStart);
       final todayEndRaw = _combineDateAndTime(now, timeEnd);
-      final todayEnd = todayEndRaw.isBefore(todayStart)
-          ? todayEndRaw.add(const Duration(days: 1))
-          : todayEndRaw;
+      final todayEnd = todayEndRaw.isBefore(todayStart) ? todayEndRaw.add(const Duration(days: 1)) : todayEndRaw;
 
-      log("📍 Today startTime: $todayStart");
-      log("📍 Today endTime: $todayEnd");
+      if (now.isAfter(todayStart) && now.isBefore(todayEnd)) return true;
 
-      // 🔍 Check current time in today’s window
-      if (now.isAfter(todayStart) && now.isBefore(todayEnd)) {
-        final timeLeft = todayEnd.difference(now);
-        log("✅ Order allowed in today's window. ⏳ Time left: ${timeLeft.inMinutes} minutes");
-        return true;
-      }
-
-      // 🔁 Check yesterday’s window if current time is before today’s start
       if (now.isBefore(todayStart)) {
-        log("🔁 Checking yesterday's window...");
-
         final yesterday = now.subtract(const Duration(days: 1));
-        final yesterdayStart = _combineDateAndTime(yesterday, timeStart);
-        final yesterdayEndRaw = _combineDateAndTime(yesterday, timeEnd);
-        final yesterdayEnd = yesterdayEndRaw.isBefore(yesterdayStart)
-            ? yesterdayEndRaw.add(const Duration(days: 1))
-            : yesterdayEndRaw;
-
-        log("📍 Yesterday startTime: $yesterdayStart");
-        log("📍 Yesterday endTime: $yesterdayEnd");
-
-        if (now.isAfter(yesterdayStart) && now.isBefore(yesterdayEnd)) {
-          final timeLeft = yesterdayEnd.difference(now);
-          log("✅ Order allowed in yesterday's window. ⏳ Time left: ${timeLeft.inMinutes} minutes");
-          return true;
-        }
-
-        log("❌ Not in yesterday's window.");
-      } else {
-        log("❌ Current time is after today's endTime.");
+        final yStart = _combineDateAndTime(yesterday, timeStart);
+        final yEndRaw = _combineDateAndTime(yesterday, timeEnd);
+        final yEnd = yEndRaw.isBefore(yStart) ? yEndRaw.add(const Duration(days: 1)) : yEndRaw;
+        if (now.isAfter(yStart) && now.isBefore(yEnd)) return true;
       }
-
-      log("🔒 Order not allowed at this time.");
       return false;
-
-    } catch (e) {
-      log("❌ Exception while checking order time: $e");
+    } catch (_) {
       return false;
     }
   }
 
-  /// Combines a specific date with the hour and minute from [timeOnly]
   DateTime _combineDateAndTime(DateTime baseDate, DateTime timeOnly) {
-    return DateTime(
-      baseDate.year,
-      baseDate.month,
-      baseDate.day,
-      timeOnly.hour,
-      timeOnly.minute,
-    );
+    return DateTime(baseDate.year, baseDate.month, baseDate.day, timeOnly.hour, timeOnly.minute);
   }
-
-
-
 
   void showTimeRestrictionDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return const TimeRestrictionDialog();
-      },
-    );
+    showDialog(context: context, builder: (BuildContext context) => const TimeRestrictionDialog());
   }
 
-
-  Future<void> fetchUserAddresses(BuildContext context) async {
+  // Addresses
+  Future<void> fetchUserAddresses(BuildContext context, {bool forceShowBottomSheet = false}) async {
     try {
       final addresses = await getUserAddressesUseCase.execute();
       userAddresses = addresses;
-
-      if (userAddresses.isEmpty) {
+      if (!isClosed) {
+        emit(HomeAddressesUpdated(addresses));
+      }
+      if (userAddresses.isEmpty && context.mounted && (!_hasShownAddressBottomSheet || forceShowBottomSheet)) {
+        _hasShownAddressBottomSheet = true;
         showNoAddressesBottomSheet(context);
       }
-      emit(HomeLoaded([]));
     } catch (e) {
-      emit(HomeError('Failed to fetch addresses: $e'));
+      if (!isClosed) emit(HomeError('${LocaleKeys.failedToFetchAddresses.tr()}: $e'));
     }
   }
 
@@ -349,124 +388,61 @@ int badgeCount =0;
       backgroundColor: AppColors.white,
       context: context,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(16.r),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16.r)),
       ),
       builder: (BuildContext context) {
-        return AddNewAddressBottomSheet(userAddresses: userAddresses,);
+        return AddNewAddressBottomSheet(userAddresses: userAddresses);
       },
     );
   }
 
-  SettingsEntity? settingsEntity;
-
-  Future<void> fetchSettings() async {
+  // Settings
+  Future<void> fetchSettingsInternal() async {
     try {
-      // Emit loading state while fetching the settings
-      emit(HomeLoading());
-
-      // Fetch settings entity using the use case
       settingsEntity = await getSettingsUseCase();
-
       if (settingsEntity != null) {
-        // Log successful settings fetch
-        log('[OnBoarding] Settings fetched: Banner Image - ${settingsEntity!
-            .bannerImage}');
-        log(
-            '[OnBoarding] Settings fetched: Product List Text (EN) - ${settingsEntity!
-                .productListTextEn}');
-
-        // Save the settings in local cache
         await _saveSettingsToCache(settingsEntity!);
-
-        // Emit HomeLoaded state with an empty list (as per your original code)
-        emit(HomeLoaded([]));
-
-        // Check if orders can be placed based on the fetched settings
-        await checkOrderTime();
       } else {
-        // Log and emit error state if settings are null
-        log('[OnBoarding] Settings data is null');
-        emit(HomeError('Settings data is null'));
+        if (!isClosed) emit(HomeError(LocaleKeys.settingsDataNull.tr()));
       }
     } catch (error, stackTrace) {
-      // Log error and stack trace in case of failure
-      log(
-          '[OnBoarding] Failed to fetch settings data: $error\nStackTrace: $stackTrace');
-      emit(HomeError(error.toString()));
+      log('[OnBoarding] Failed to fetch settings data: $error\nStackTrace: $stackTrace');
+      if (!isClosed) emit(HomeError(error.toString()));
     }
   }
 
-// Method to save settings in cache
-  Future<void> _saveSettingsToCache(SettingsEntity settings) async {
-    try {
-      await getIt<CacheHelper>().saveData(
-          key: AppLocalCacheKey.dayStart, val: settings.dayStart);
-      await getIt<CacheHelper>().saveData(
-          key: AppLocalCacheKey.dayEnd, val: settings.dayEnd);
-      await getIt<CacheHelper>().saveData(
-          key: AppLocalCacheKey.minimumOrder, val: settings.minimumOrder);
-      log('[OnBoarding] Settings saved to cache successfully');
-    } catch (error) {
-      log('[OnBoarding] Error saving settings to cache: $error');
-    }
-  }
   Future<void> checkRoleAndNavigate(BuildContext context) async {
-    // Fetch the role from cache
-    String? role = await getIt<CacheHelper>().getData(key: AppLocalCacheKey.role);
-
-    // Print the fetched role for debugging
-    print("Fetched role: $role");
-
+    final role = await getIt<CacheHelper>().getData(key: AppLocalCacheKey.role);
     if (role != 'client') {
-      // Print a message when the role is not 'client'
-      print("Role is not 'client', showing alert and navigating to onboarding.");
-
-      // Clear specific stored data (role, token, id)
-      await getIt<CacheHelper>().removeData(key: AppLocalCacheKey.role); // Remove role
-      print("Cleared role");
-
-      await getIt<CacheHelper>().removeData(key: AppLocalCacheKey.token); // Remove token
-      print("Cleared token");
-
-      await getIt<CacheHelper>().removeData(key: AppLocalCacheKey.userId); // Remove user ID
-      print("Cleared user ID");
-
-      // Check if the widget is still mounted before performing context-dependent operations
+      await getIt<CacheHelper>().removeData(key: AppLocalCacheKey.role);
+      await getIt<CacheHelper>().removeData(key: AppLocalCacheKey.token);
+      await getIt<CacheHelper>().removeData(key: AppLocalCacheKey.userId);
       if (context.mounted) {
-        // Show the error alert
         getIt<AlertService>().showAlert(
-          context: context,  // Pass the valid context here
+          context: context,
           title: LocaleKeys.error.tr(),
-          subtitle: 'This app is for clients only.', // Customize the error message
+          subtitle: LocaleKeys.appForClientsOnly.tr(),
           status: AlertStatus.error,
         );
-
-        // Navigate to the onboarding screen
         Navigator.pushAndRemoveUntil(
-          context, // Use the valid context directly
-          MaterialPageRoute(builder: (context) => OnBoardingScreen()), // Replace with your onboarding screen
-              (route) => false, // Remove all previous routes
+          context,
+          MaterialPageRoute(builder: (context) =>   OnBoardingScreen()),
+              (route) => false,
         );
-      } else {
-        print("Context is no longer valid.");
       }
-    } else {
-      // Print a message when the role is 'client'
-      print("Role is 'client', no action needed.");
     }
   }
-  void setAddedToCart(int productId, bool isAdded) {
-    if (isAdded) {
-      // Set the quantity to 1 when the product is added to the cart
-      addedToCart[productId.toString()] = 1;
-    } else {
-      // If the product is not added, set the quantity to 0
-      addedToCart[productId.toString()] = 0;
-    }
 
-    emit(HomeProductUpdated());  // Emit updated state to rebuild the UI
+  Future<void> _saveSettingsToCache(SettingsEntity settings) async {
+    try {
+      await getIt<CacheHelper>().saveData(key: AppLocalCacheKey.dayStart, val: settings.dayStart ?? '');
+      await getIt<CacheHelper>().saveData(key: AppLocalCacheKey.dayEnd, val: settings.dayEnd ?? '');
+      await getIt<CacheHelper>().saveData(key: AppLocalCacheKey.minimumOrder, val: settings.minimumOrder ?? '');
+      await getIt<CacheHelper>().saveData(key: AppLocalCacheKey.customerServiceNumber, val: settings.customerServiceNumber ?? '');
+    } catch (_) {}
   }
 
+  Future<void> checkOrderTimeInternal() async {
+    isOrderAllowed = await canPlaceOrder();
+  }
 }

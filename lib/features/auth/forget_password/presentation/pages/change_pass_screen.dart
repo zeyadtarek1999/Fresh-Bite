@@ -1,15 +1,16 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:freshBakes/core/utils/app_colors.dart';
-import 'package:freshBakes/core/validations/app_validation.dart';
-import 'package:freshBakes/generated/locale_keys.g.dart';
-import 'package:freshBakes/injection_container.dart';
-import 'package:freshBakes/shared_widgets/buttons/elevated_btn_widget.dart';
-import 'package:freshBakes/shared_widgets/custom_text_form_field.dart';
+import 'package:FreshBite/core/utils/app_colors.dart';
+import 'package:FreshBite/core/validations/app_validation.dart';
+import 'package:FreshBite/generated/locale_keys.g.dart';
+import 'package:FreshBite/injection_container.dart';
+import 'package:FreshBite/shared_widgets/buttons/elevated_btn_widget.dart';
+import 'package:FreshBite/shared_widgets/custom_text_form_field.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:freshBakes/shared_widgets/custom_app_bar/custom_app_bar.dart';
-import 'package:freshBakes/features/auth/forget_password/presentation/manager/forger_pass_cubit/forget_pass_cubit.dart';
+import 'package:FreshBite/shared_widgets/custom_app_bar/custom_app_bar.dart';
+import 'package:FreshBite/features/auth/forget_password/presentation/manager/forger_pass_cubit/forget_pass_cubit.dart';
+import 'package:FreshBite/features/auth/forget_password/presentation/manager/otp_cubit/otp_cubit.dart';
 
 class ChangePassScreen extends StatelessWidget {
   @override
@@ -20,7 +21,7 @@ class ChangePassScreen extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
         child: BlocBuilder<ForgetPassCubit, ForgetPassState>(
           builder: (BuildContext context, ForgetPassState state) {
-            final ForgetPassCubit cubit = getIt<ForgetPassCubit>();
+            final ForgetPassCubit cubit = context.read<ForgetPassCubit>();
 
             return Form(
               key: cubit.changeFormKey,
@@ -67,29 +68,18 @@ class ChangePassScreen extends StatelessWidget {
                     ),
                     SizedBox(height: 25.h),
 
-                    BlocConsumer<ForgetPassCubit, ForgetPassState>(
-                      listener: (BuildContext context, ForgetPassState state) {
-                        if (state is ChangePassSuccess) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(LocaleKeys.passwordChangedSuccess.tr())),
-                          );
-                          Navigator.pop(context);
-                        } else if (state is ChangePassError) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(state.message)),
-                          );
-                        }
-                      },
+                    BlocBuilder<ForgetPassCubit, ForgetPassState>(
                       builder: (BuildContext context, ForgetPassState state) {
                         bool isButtonActive = cubit.isChangeValid;
 
                         return CustomElevatedButtonWidget(
                           btnWidth: double.infinity,
                           btnHeight: 55.h,
-                            text: state is ChangePassLoading ? LocaleKeys.changing.tr() : LocaleKeys.continu.tr(),
+                          text: state is ChangePassLoading ? LocaleKeys.changing.tr() : LocaleKeys.continu.tr(),
                           onPressed: (){
-                            // Call the resetPassword method here
-                            cubit.resetPassword(context);
+                            // Get OTP from OtpCubit and call resetPassword
+                            final otpCubit = context.read<OtpCubit>();
+                            cubit.resetPassword(context, otpCubit.otpController.text);
                           }, textStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: AppColors.white,
                           fontWeight: FontWeight.w600,

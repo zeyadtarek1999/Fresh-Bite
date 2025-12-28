@@ -3,14 +3,14 @@ import 'dart:developer';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:freshBakes/core/utils/app_colors.dart';
-import 'package:freshBakes/gen/assets.gen.dart';
-import 'package:freshBakes/generated/locale_keys.g.dart';
+import 'package:FreshBite/core/utils/app_colors.dart';
+import 'package:FreshBite/gen/assets.gen.dart';
+import 'package:FreshBite/generated/locale_keys.g.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:freshBakes/features/addresses/presentation/manager/addresses_cubit.dart';
-import 'package:freshBakes/injection_container.dart';
-import 'package:freshBakes/shared_widgets/custom_app_bar/custom_app_bar.dart';
-import 'package:freshBakes/shared_widgets/buttons/elevated_btn_widget.dart';
+import 'package:FreshBite/features/addresses/presentation/manager/addresses_cubit.dart';
+import 'package:FreshBite/injection_container.dart';
+import 'package:FreshBite/shared_widgets/custom_app_bar/custom_app_bar.dart';
+import 'package:FreshBite/shared_widgets/buttons/elevated_btn_widget.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class AddressMapScreen extends StatefulWidget {

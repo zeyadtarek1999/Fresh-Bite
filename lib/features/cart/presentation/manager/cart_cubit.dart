@@ -2,21 +2,21 @@ import 'package:bloc/bloc.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:freshBakes/config/routes/app_routes.dart';
-import 'package:freshBakes/core/app_constants/local_cache_keys.dart';
-import 'package:freshBakes/core/enum/alert_enum.dart';
-import 'package:freshBakes/core/helpers/cart_sql.dart';
-import 'package:freshBakes/core/helpers/shared_prefrences.dart';
-import 'package:freshBakes/core/services/alert_service.dart';
-import 'package:freshBakes/features/addresses/presentation/manager/addresses_cubit.dart';
-import 'package:freshBakes/features/cart/data/models/cart_item.dart';
-import 'package:freshBakes/features/cart/domain/entities/order_entity.dart';
-import 'package:freshBakes/features/cart/domain/use_cases/make_order_uc.dart';
-import 'package:freshBakes/features/cart/presentation/widgets/minimum_order_dialog.dart';
-import 'package:freshBakes/features/home/domain/entities/products_entity.dart';
-import 'package:freshBakes/features/home/presentation/manager/home_cubit.dart';
-import 'package:freshBakes/generated/locale_keys.g.dart';
-import 'package:freshBakes/injection_container.dart';
+import 'package:FreshBite/config/routes/app_routes.dart';
+import 'package:FreshBite/core/app_constants/local_cache_keys.dart';
+import 'package:FreshBite/core/enum/alert_enum.dart';
+import 'package:FreshBite/core/helpers/cart_sql.dart';
+import 'package:FreshBite/core/helpers/shared_prefrences.dart';
+import 'package:FreshBite/core/services/alert_service.dart';
+import 'package:FreshBite/features/addresses/presentation/manager/addresses_cubit.dart';
+import 'package:FreshBite/features/cart/data/models/cart_item.dart';
+import 'package:FreshBite/features/cart/domain/entities/order_entity.dart';
+import 'package:FreshBite/features/cart/domain/use_cases/make_order_uc.dart';
+import 'package:FreshBite/features/cart/presentation/widgets/minimum_order_dialog.dart';
+import 'package:FreshBite/features/home/domain/entities/products_entity.dart';
+import 'package:FreshBite/features/home/presentation/manager/home_cubit.dart';
+import 'package:FreshBite/generated/locale_keys.g.dart';
+import 'package:FreshBite/injection_container.dart';
 import 'package:meta/meta.dart';
 
 part 'cart_state.dart';
@@ -42,7 +42,7 @@ class CartCubit extends Cubit<CartState> {
 
   // Load Cart items from the database
   Future<void> loadCartItemsFromDatabase() async {
-    emit(CartItemsLoading());
+    if (!isClosed) emit(CartItemsLoading());
 
     try {
       final products = await _cartDb.getAllCartProducts();
@@ -57,9 +57,9 @@ class CartCubit extends Cubit<CartState> {
           quantity: product.quantity ?? 1,  // Ensure we use the correct quantity
         )));
 
-      emit(CartUpdated());
+      if (!isClosed) emit(CartUpdated());
     } catch (e) {
-      emit(CartError('Failed to load cart items'));
+      if (!isClosed) emit(CartError(LocaleKeys.failedToLoadCartItems.tr()));
     }
   }
 
@@ -75,7 +75,7 @@ class CartCubit extends Cubit<CartState> {
         imageUrl: product.image,
         quantity: 1,  // Set quantity to 1 when adding a new product
       ));
-      emit(CartUpdated());
+      if (!isClosed) emit(CartUpdated());
     } else {
       // If product is already in the cart, just increase quantity
       increaseQuantity(product.id.toString());
@@ -90,7 +90,7 @@ class CartCubit extends Cubit<CartState> {
     getIt<HomeCubit>().updateCartBadgeCount();
     getIt<HomeCubit>().increaseQuantityById(int.parse(item.id));
 
-    emit(CartUpdated());
+    if (!isClosed) emit(CartUpdated());
   }
 
   // Decrease product quantity
@@ -102,7 +102,7 @@ class CartCubit extends Cubit<CartState> {
       getIt<HomeCubit>().updateCartBadgeCount();
       getIt<HomeCubit>().decreaseQuantityById(int.parse(item.id));
 
-      emit(CartUpdated());
+      if (!isClosed) emit(CartUpdated());
     }
   }
 
@@ -110,13 +110,13 @@ class CartCubit extends Cubit<CartState> {
   Future<void> removeItem(String id) async {
     await _cartDb.deleteProduct(int.parse(id));
     _cartItems.removeWhere((item) => item.id == id);
-    emit(CartUpdated());
+    if (!isClosed) emit(CartUpdated());
   }
 
   // Checkout or place an order
   Future<void> makeOrder(int addressId, BuildContext context, {String? notes}) async {
     if (_cartItems.isEmpty) {
-      emit(CartError('The cart is empty.'));
+      if (!isClosed) emit(CartError(LocaleKeys.cartIsEmpty.tr()));
       return;
     }
 
@@ -124,7 +124,7 @@ class CartCubit extends Cubit<CartState> {
         .map((item) => {'id': int.parse(item.id), 'quantity': item.quantity})
         .toList();
 
-    emit(CartLoading());
+    if (!isClosed) emit(CartLoading());
 
     try {
       final addresses = getIt<AddressesCubit>().addressesVariable;
@@ -140,7 +140,7 @@ class CartCubit extends Cubit<CartState> {
       String? minimumOrder = await getIt<CacheHelper>().getData(key: AppLocalCacheKey.minimumOrder);
 
       if (minimumOrder != null && productCost < double.parse(minimumOrder)) {
-        emit(CartError('Minimum order requirement not met'));
+        if (!isClosed) emit(CartError(LocaleKeys.minimumOrderNotMet.tr()));
         showDialog(
           context: context,
           builder: (context) {
@@ -165,9 +165,9 @@ class CartCubit extends Cubit<CartState> {
       getIt<HomeCubit>().clearCart( );
 
       Navigator.pushNamed(context, AppRoutes.orderDetailsScreen);
-      emit(CartOrderSuccess(order));
+      if (!isClosed) emit(CartOrderSuccess(order));
     } catch (e) {
-      emit(CartError('$e'));
+      if (!isClosed) emit(CartError('$e'));
       getIt<AlertService>().showAlert(
         context: context,
         title:   LocaleKeys.error.tr(),

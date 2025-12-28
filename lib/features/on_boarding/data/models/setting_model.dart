@@ -1,44 +1,62 @@
-import 'package:freshBakes/features/on_boarding/domain/entities/setting_entity.dart';
+// lib/features/on_boarding/data/models/settings_model.dart
+import 'package:FreshBite/features/on_boarding/domain/entities/setting_entity.dart';
 
 class SettingsModel extends SettingsEntity {
-  const SettingsModel({
-    required String bannerImage,
-    required String productListTextEn,
-    required String productListTextAr,
-    required String dayStart,
-    required String dayEnd,
-    required String minimumOrder,
+    SettingsModel({
+    required List<String> bannerImages,
+    String? productListTextEn,
+    String? productListTextAr,
+    String? dayStart,
+    String? dayEnd,
+    String? minimumOrder,
+    String? customerServiceNumber,
   }) : super(
-    bannerImage: bannerImage,
+    bannerImages: bannerImages,
     productListTextEn: productListTextEn,
     productListTextAr: productListTextAr,
     dayStart: dayStart,
     dayEnd: dayEnd,
     minimumOrder: minimumOrder,
+    customerServiceNumber: customerServiceNumber,
   );
 
   factory SettingsModel.fromJson(Map<String, dynamic> json) {
-    final productListText = json['product_list_text'] ?? {};
+    // Some endpoints wrap the payload under `data`; handle both shapes. [web:644]
+    final root = (json['data'] is Map<String, dynamic>)
+        ? json['data'] as Map<String, dynamic>
+        : json;
+
+    // banner_image can be a List or a single String; normalize to List<String>. [web:855]
+    final bannerRaw = root['banner_image'];
+    final List<String> banners = switch (bannerRaw) {
+      List list => list.whereType<String>().toList(),
+      String s => s.isNotEmpty ? <String>[s] : <String>[],
+      _ => <String>[],
+    };
+
+    // product_list_text is an optional map; values may be null. [web:644]
+    final plt = root['product_list_text'];
+    final String? textEn = (plt is Map) ? (plt['en']?.toString()) : null;
+    final String? textAr = (plt is Map) ? (plt['ar']?.toString()) : null;
+
+    // Optional times and minimum order; keep null if missing to reflect payload. [web:657]
+    final String? dayStart = root['day_start']?.toString();
+    final String? dayEnd = root['day_end']?.toString();
+    final String? minimumOrder = root['minimum_order']?.toString();
+    final String? customerServiceNumber = root['customer_service_number']?.toString();
 
     return SettingsModel(
-      bannerImage: json['banner_image'] ?? '',
-      productListTextEn: productListText['en'] ?? '',
-      productListTextAr: productListText['ar'] ?? '',
-      dayStart: json['day_start'] ?? '',
-      dayEnd: json['day_end'] ?? '',
-      minimumOrder: json['minimum_order'] ?? '',
+      bannerImages: banners,
+      productListTextEn: textEn,
+      productListTextAr: textAr,
+      dayStart: dayStart,
+      dayEnd: dayEnd,
+      minimumOrder: minimumOrder,
+      customerServiceNumber: customerServiceNumber,
     );
   }
 
-  // Convert SettingsModel to SettingsEntity
-  SettingsEntity toEntity() {
-    return SettingsEntity(
-      bannerImage: this.bannerImage,
-      productListTextEn: this.productListTextEn,
-      productListTextAr: this.productListTextAr,
-      dayStart: this.dayStart,
-      dayEnd: this.dayEnd,
-      minimumOrder: this.minimumOrder,
-    );
-  }
+  // Optional helper if callers expect an entity explicitly. Since the model extends
+  // the entity, returning `this` is sufficient.
+  SettingsEntity toEntity() => this;
 }

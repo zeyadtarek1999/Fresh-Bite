@@ -1,8 +1,8 @@
 import 'dart:developer';
-import 'package:freshBakes/features/profile/data/data_sources/profile_remote_data_source.dart';
-import 'package:freshBakes/features/profile/domain/entities/terms_entity.dart';
-import 'package:freshBakes/features/profile/domain/repositories/profile_repository.dart';
-import 'package:freshBakes/features/profile/domain/entities/profile_entity.dart'; // Import ProfileEntity
+import 'package:FreshBite/features/profile/data/data_sources/profile_remote_data_source.dart';
+import 'package:FreshBite/features/profile/domain/entities/terms_entity.dart';
+import 'package:FreshBite/features/profile/domain/repositories/profile_repository.dart';
+import 'package:FreshBite/features/profile/domain/entities/profile_entity.dart'; // Import ProfileEntity
 
 class ProfileRepositoryImpl implements ProfileRepository {
   final ProfileRemoteDataSource profileRemoteDataSource;

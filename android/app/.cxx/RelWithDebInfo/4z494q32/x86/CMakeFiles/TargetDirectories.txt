@@ -1,0 +1,2 @@
+/Users/zeyad/StudioProjects/bakeHouseAPP/android/app/.cxx/RelWithDebInfo/4z494q32/x86/CMakeFiles/edit_cache.dir
+/Users/zeyad/StudioProjects/bakeHouseAPP/android/app/.cxx/RelWithDebInfo/4z494q32/x86/CMakeFiles/rebuild_cache.dir

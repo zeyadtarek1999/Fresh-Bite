@@ -1,13 +1,13 @@
-import 'package:freshBakes/features/home/presentation/manager/home_cubit.dart';
+import 'package:FreshBite/features/home/presentation/manager/home_cubit.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:freshBakes/core/utils/app_colors.dart';
-import 'package:freshBakes/features/home_layout/presentation/manager/home_layout_cubit.dart';
-import 'package:freshBakes/gen/assets.gen.dart';
-import 'package:freshBakes/gen/fonts.gen.dart';
-import 'package:freshBakes/generated/locale_keys.g.dart';
-import 'package:freshBakes/injection_container.dart';
+import 'package:FreshBite/core/utils/app_colors.dart';
+import 'package:FreshBite/features/home_layout/presentation/manager/home_layout_cubit.dart';
+import 'package:FreshBite/gen/assets.gen.dart';
+import 'package:FreshBite/gen/fonts.gen.dart';
+import 'package:FreshBite/generated/locale_keys.g.dart';
+import 'package:FreshBite/injection_container.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:badges/badges.dart' as badges;
 

@@ -37,7 +37,7 @@ class ServerException implements Exception {
         break;
 
       case StatusCode.internalServerError:
-        errorMsg = 'Internal Server Error';
+        errorMsg = response['msg'] ?? 'Internal Server Error';
         break;
 
       default:

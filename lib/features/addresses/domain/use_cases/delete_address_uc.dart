@@ -1,4 +1,4 @@
-import 'package:freshBakes/features/addresses/domain/repositories/address_repository.dart';
+import 'package:FreshBite/features/addresses/domain/repositories/address_repository.dart';
 
 class DeleteAddressUseCase {
   final AddressRepository addressRepository;

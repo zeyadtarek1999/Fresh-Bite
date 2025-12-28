@@ -1,4 +1,4 @@
-import 'package:freshBakes/features/addresses/domain/entities/user_address_entity.dart';
+import 'package:FreshBite/features/addresses/domain/entities/user_address_entity.dart';
 class UserAddressModel extends UserAddressEntity {
   UserAddressModel({
     super.id,

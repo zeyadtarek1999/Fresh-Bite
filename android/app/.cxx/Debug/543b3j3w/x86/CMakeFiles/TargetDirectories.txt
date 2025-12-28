@@ -1,0 +1,2 @@
+/Users/zeyad/StudioProjects/Fresh-Bite/android/app/.cxx/Debug/543b3j3w/x86/CMakeFiles/edit_cache.dir
+/Users/zeyad/StudioProjects/Fresh-Bite/android/app/.cxx/Debug/543b3j3w/x86/CMakeFiles/rebuild_cache.dir
